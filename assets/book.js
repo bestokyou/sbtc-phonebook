@@ -17,6 +17,17 @@
 
   const icon = n => '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 
+  // ไอคอนประจำหน่วยงาน เลือกจากคำในชื่อ
+  const ICONS = [
+    [/ผู้บริหาร|บุคลากร|บริหารงานทั่วไป/, 'users'], [/การเงิน|บัญชี/, 'calc'], [/ประชาสัมพันธ์/, 'mega'],
+    [/ทะเบียน|ปกครอง|ประกัน|มาตรฐาน|รักษาความ/, 'shield'], [/พัสดุ|แผนงาน|งบประมาณ|วัดผล|ผลิต|ธุรกิจ/, 'chart'],
+    [/คอมพิวเตอร์|สารสนเทศ|ดิจิทัล|ข้อมูล|สื่อ/, 'monitor'], [/อาคาร|สถานที่|ก่อสร้าง/, 'building'],
+    [/วิทยบริการ|ห้องสมุด|สามัญ/, 'book'], [/วิจัย|นวัตกรรม|สิ่งประดิษฐ์|โครงการ/, 'bulb'],
+    [/ช่าง|เทคนิคพื้นฐาน|ซ่อม/, 'wrench'], [/สำนักงาน|เอกสาร/, 'doc'],
+    [/วิชา|หลักสูตร|การเรียน|แนะแนว|ทวิภาคี|กิจกรรม|นักเรียน/, 'cap'], [/ทรัพยากร|ความร่วมมือ|สวัสดิการ/, 'users'],
+  ];
+  const iconFor = name => (ICONS.find(x => x[0].test(name)) || [0, 'unit'])[1];
+
   /* ======================= boot ======================= */
   PB.loadData().then(({ data, source }) => {
     D = data;
@@ -147,10 +158,16 @@
   }
 
   function tile(go, name, sub) {
-    return '<button class="tile" data-go="' + go + '"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + icon('next') + '</button>';
+    return '<button class="tile" data-go="' + go + '"><span class="ico">' + icon(iconFor(name)) + '</span><span class="tx"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + icon('next') + '</button>';
   }
   function unitTiles(units) {
     return '<div class="tiles">' + units.map(u => tile(M.firstOfUnit[u.id], u.name, u.members.length + ' คน')).join('') + '</div>';
+  }
+
+  function head(title, trail) {
+    return '<nav class="crumbs" aria-label="ตำแหน่งปัจจุบัน"><button data-go="0">' + icon('home') + 'หน้าหลัก</button>' +
+      (trail || [title]).map(t => icon('next') + '<span>' + esc(t) + '</span>').join('') + '</nav>' +
+      '<h1 class="title">' + esc(title) + '</h1>';
   }
 
   function renderFront() {
@@ -174,7 +191,7 @@
   }
 
   function renderToc(pg) {
-    return '<h1 class="title">สารบัญ' + (pg.part ? ' (ต่อ)' : '') + '</h1><div class="index">' + pg.lines.map(l => {
+    return head('สารบัญ' + (pg.part ? ' (ต่อ)' : ''), ['สารบัญ']) + '<div class="index">' + pg.lines.map(l => {
       const name = l.t === 'g' ? l.group.name : l.unit.name;
       return '<button class="' + (l.t === 'g' ? 'grp' : '') + '" data-go="' + l.page + '"><span>' + esc(name) + '</span><span class="n">' + (l.page + 1) + '</span></button>';
     }).join('') + '</div>';
@@ -184,18 +201,18 @@
     const m = pg.unit.members[0];
     const p = m ? m.person : null;
     const others = M.units.filter(u => u.group === pg.group && u.type !== 'cover');
-    return '<h1 class="title">' + esc(pg.group) + '</h1>' +
-      (p ? '<div class="profile" id="c_' + pg.unit.id + '_' + p.id + '">' + photo(p, 'lg') + '<div>' +
+    return head(pg.group) +
+      (p ? '<div class="profile" id="c_' + pg.unit.id + '_' + p.id + '">' + photo(p, 'lg') + '<div class="info">' +
         '<h2>' + nameHtml(p.name) + '</h2>' + (p.position ? '<div class="ps">' + esc(p.position) + '</div>' : '') +
-        (p.phone ? '<span class="num">' + esc(p.phone) + '</span>' : '') +
+        (p.phone ? '<div class="num"><span class="dot">' + icon('phone') + '</span>' + esc(p.phone) + '</div>' : '') +
         '<div class="acts">' + (p.phone ? '<a class="btn pri" href="tel:' + digits(p.phone) + '">' + icon('phone') + 'โทร</a>' : '') +
-        '<button class="btn" data-pid="' + p.id + '">ดูหน้าที่ทั้งหมด</button></div></div></div>'
+        '<button class="btn" data-pid="' + p.id + '">' + icon('info') + 'ดูเพิ่มเติม</button></div></div></div>'
         : '<div class="none">ยังไม่มีรายชื่อ</div>') +
       (others.length ? '<section class="block"><h2>หน่วยงานในฝ่าย</h2>' + unitTiles(others) + '</section>' : '');
   }
 
   function renderDivider(pg) {
-    return '<h1 class="title">' + esc(pg.group) + '</h1><p class="eyebrow">' + pg.units.length + ' หน่วยงาน</p><section class="block">' + unitTiles(pg.units) + '</section>';
+    return head(pg.group) + '<section class="block"><h2>หน่วยงานในฝ่าย (' + pg.units.length + ')</h2>' + unitTiles(pg.units) + '</section>';
   }
 
   function renderList(pg) {
@@ -206,9 +223,13 @@
       if (last && last.unit.id === c.unit.id) last.items = last.items.concat(c.items);
       else secs.push({ unit: c.unit, items: c.items.slice(), cont: c.cont });
     });
-    return '<p class="sr-only">' + esc(pg.group) + '</p>' + secs.map(s =>
-      '<section class="sec" id="u_' + s.unit.id + '"><div class="sec-hd"><div><div class="eyebrow">' + esc(pg.group) + '</div>' +
-      '<h2>' + esc(s.unit.name) + (s.cont ? ' (ต่อ)' : '') + '</h2></div><span class="count">' + s.unit.members.length + ' คน</span></div>' +
+    const names = secs.map(s => s.unit.name);
+    return '<nav class="crumbs" aria-label="ตำแหน่งปัจจุบัน"><button data-go="0">' + icon('home') + 'หน้าหลัก</button>' +
+      icon('next') + '<button data-go="' + M.firstOfGroup[pg.group] + '">' + esc(pg.group) + '</button>' +
+      (names.length === 1 && names[0] !== pg.group ? icon('next') + '<span>' + esc(names[0]) + '</span>' : '') + '</nav>' +
+      secs.map(s =>
+      '<section class="sec" id="u_' + s.unit.id + '"><div class="sec-hd"><h2>' + esc(s.unit.name) + (s.cont ? ' (ต่อ)' : '') + '</h2>' +
+      '<span class="count">' + s.unit.members.length + ' คน</span></div>' +
       (s.items.length ? '<div class="grid">' + s.items.map(m => card(s.unit, m)).join('') + '</div>' : '<div class="none">ยังไม่มีรายชื่อ</div>') +
       '</section>').join('');
   }
@@ -274,9 +295,19 @@
     const n = curIdx + 1;
     $('#goPage').value = n;
     $('#bar').style.transform = 'scaleX(' + (n / pages.length) + ')';
-    $('#fPrev').disabled = $('#fFirst').disabled = curIdx === 0;
-    $('#fNext').disabled = $('#fLast').disabled = curIdx === pages.length - 1;
+    $('#fPrev').disabled = curIdx === 0;
+    $('#fNext').disabled = curIdx === pages.length - 1;
     const pg = pages[curIdx];
+    // รายชื่อลำดับที่เท่าไรถึงเท่าไรของทั้งเล่ม
+    const size = x => x.kind === 'list' ? x.cols.reduce((a, c) => a + c.items.length, 0) : x.kind === 'cover' ? x.unit.members.length : 0;
+    const total = pages.reduce((a, x) => a + size(x), 0), before = pages.slice(0, curIdx).reduce((a, x) => a + size(x), 0);
+    $('#range').textContent = size(pg) ? 'แสดง ' + (before + 1) + (size(pg) > 1 ? ' - ' + (before + size(pg)) : '') + ' จาก ' + total + ' รายการ' : 'หน้า ' + n + ' จาก ' + pages.length;
+    // หน้าแรก หน้าสุดท้าย และรอบหน้าปัจจุบัน
+    const last = pages.length, from = Math.max(2, Math.min(n - 1, last - 4)), want = [1];
+    for (let k = from; k <= Math.min(last - 1, from + 3 - (n > 2 && n < last - 1 ? 1 : 0)); k++) want.push(k);
+    want.push(last);
+    $('#nums').innerHTML = want.map((k, i) => (i && k - want[i - 1] > 1 ? '<span>…</span>' : '') +
+      '<button class="btn' + (k === n ? ' pri" aria-current="page' : '') + '" data-go="' + (k - 1) + '">' + k + '</button>').join('');
     $('#sectLbl').textContent = 'หน้า ' + n + ' ' + pageLabel(pg);
     const onUnits = pg.kind === 'list' ? pg.cols.map(c => c.unit.id) : [];
     let first = null;
@@ -315,11 +346,12 @@
 
   /* ======================= สารบัญ ======================= */
   function buildToc() {
-    const item = (go, name, extra) => '<button' + extra + ' data-go="' + go + '"><span>' + esc(name) + '</span><span class="n">' + (go + 1) + '</span></button>';
-    let h = item(0, 'หน้าแรก', '');
+    const item = (go, name, extra, ic, count) => '<button' + extra + ' data-go="' + go + '">' + icon(ic) + '<span class="t">' + esc(name) + '</span>' +
+      (count == null ? '' : '<span class="n" title="' + count + ' คน">' + count + '</span>') + '</button>';
+    let h = item(0, 'หน้าหลัก', '', 'home');
     M.groups.forEach(G => {
-      h += item(M.firstOfGroup[G.name], G.name, ' class="grp" data-group="' + esc(G.name) + '"');
-      G.units.filter(u => u.type !== 'cover').forEach(u => h += item(M.firstOfUnit[u.id], u.name, ' data-unit="' + u.id + '"'));
+      h += item(M.firstOfGroup[G.name], G.name, ' class="grp" data-group="' + esc(G.name) + '"', iconFor(G.name), unitCount(G));
+      G.units.filter(u => u.type !== 'cover').forEach(u => h += item(M.firstOfUnit[u.id], u.name, ' class="sub" data-unit="' + u.id + '"', iconFor(u.name), u.members.length));
     });
     $('#dtoc').innerHTML = h;
   }
@@ -474,8 +506,7 @@
     $('#home').onclick = () => goTo(0);
     $('#fPrev').onclick = () => step(-1);
     $('#fNext').onclick = () => step(1);
-    $('#fFirst').onclick = () => goTo(0);
-    $('#fLast').onclick = () => goTo(pages.length - 1);
+    $('#nums').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goTo(+b.dataset.go); });
     const gp = $('#goPage');
     const jump = () => { const n = parseInt(gp.value, 10); if (n >= 1 && n <= pages.length) goTo(n - 1); else gp.value = curIdx + 1; };
     gp.addEventListener('focus', () => gp.select());

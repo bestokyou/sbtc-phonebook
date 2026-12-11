@@ -1,10 +1,10 @@
 /* Design tokens + องค์ประกอบพื้นฐาน ใช้ร่วมกันทั้งหน้าสมุดและหลังบ้าน */
 :root{
   /* สี: กลางโทนอุ่น + เลือดหมูเป็นสีหลัก + ทองเฉพาะเครื่องหมายหัวหน้า/ตำแหน่งปัจจุบัน */
-  --bg:#f7f5f2; --surface:#fff; --surface-2:#f0ede9;
-  --border:#e6e1db; --border-strong:#d3cdc5;
+  --bg:#f7f5f6; --surface:#fff; --surface-2:#f1eef0;
+  --border:#ebe6e8; --border-strong:#d9d2d5;
   --text:#211e1d; --text-2:#4d4744; --muted:#716a65;
-  --primary:#7a1f2e; --primary-hover:#611622; --primary-soft:#f6ebec;
+  --primary:#85152f; --primary-hover:#6a0f25; --primary-soft:#f8ebee;
   --gold:#a98535; --gold-soft:#f6f0e1;
   --danger:#a8261c; --warn:#8a5a00; --warn-soft:#fbf3de;
   /* ตัวอักษร */
