@@ -7,125 +7,117 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/tokens.css?v=2">
 <script src="assets/config.js"></script>
 <script src="assets/api.js"></script>
 <style>
-  :root{--maroon:#7a1c2c;--maroon-d:#561020;--gold:#d6a43a;--gold-l:#f7e2a0;--ink:#2b2125;--muted:#7c6e72;--line:#eadccb;--bg:#f6f1ea;--ok:#0f7a43;--bad:#b3261e}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:'Noto Sans Thai Looped',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px}
-  button,input,select,textarea{font:inherit}
-  button{cursor:pointer}
+  body{font-size:14.5px}
   .hidden{display:none!important}
+  .muted{color:var(--muted)}
+  code{background:var(--surface-2);padding:1px 6px;border-radius:5px}
   /* login */
-  .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#b4dde1,#86c3c9 50%,#5a9aa1)}
-  .login .box{width:min(380px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:6px solid var(--gold);text-align:center}
-  .login h1{margin:6px 0 4px;font-size:21px;color:var(--maroon)}
-  .login p{margin:0 0 18px;color:var(--muted);font-size:13.5px}
-  .login input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;margin-bottom:12px}
-  .login input:focus{outline:none;border-color:var(--gold)}
-  .err{color:var(--bad);font-size:13.5px;min-height:20px}
+  .login{min-height:100dvh;display:grid;place-items:center;padding:20px}
+  .login .box{width:min(380px,100%);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:32px 28px;box-shadow:var(--shadow-md);text-align:center}
+  .login img{width:80px;height:80px}
+  .login h1{margin:16px 0 4px;font-size:var(--fs-xl);font-weight:600}
+  .login p{margin-bottom:20px;color:var(--muted);font-size:var(--fs-sm)}
+  .login input{width:100%;height:48px;border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:0 14px;font-size:16px;margin-bottom:8px}
+  .login a{color:var(--primary)}
+  .err{color:var(--danger);font-size:var(--fs-sm);min-height:22px}
   /* app */
-  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--maroon),var(--maroon-d));color:#fff;border-bottom:3px solid var(--gold);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  header h1{margin:0;font-size:17px;flex:1;min-width:180px}
-  header h1 small{display:block;font-weight:400;font-size:12px;color:var(--gold-l)}
-  .pill{font-size:12px;border-radius:20px;padding:3px 10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3)}
-  .hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:7px 12px;text-decoration:none;font-size:13.5px}
-  .tabs{display:flex;gap:4px;padding:10px 16px 0;background:#efe5d8;border-bottom:1px solid var(--line);overflow-x:auto}
-  .tab{border:0;background:transparent;padding:10px 16px;border-radius:10px 10px 0 0;color:var(--muted);font-weight:600;white-space:nowrap}
-  .tab.on{background:var(--bg);color:var(--maroon);box-shadow:0 -2px 0 var(--gold) inset}
-  main{padding:16px;max-width:1280px;margin:0 auto}
-  .savebar{position:sticky;bottom:0;z-index:15;display:flex;align-items:center;gap:12px;justify-content:flex-end;padding:10px 16px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06)}
-  .savebar .msg{flex:1;color:var(--muted);font-size:13.5px}
-  .savebar.dirty .msg{color:#9a5a00;font-weight:600}
-  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;color:var(--ink);font-weight:600}
-  .btn:hover{border-color:var(--gold)}
-  .btn.pri{background:var(--maroon);border-color:var(--maroon);color:#fff}
-  .btn.pri:disabled{opacity:.45;cursor:default}
-  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--maroon-d)}
-  .btn.danger{color:var(--bad);border-color:#f0c8c4}
-  .btn.sm{padding:4px 9px;font-size:13px;border-radius:8px}
-  .ib{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;display:inline-grid;place-items:center;color:var(--maroon);padding:0}
-  .ib:hover{border-color:var(--gold)}
+  header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header img{width:40px;height:40px}
+  header h1{font-size:var(--fs-lg);font-weight:600;flex:1;min-width:180px;line-height:1.35}
+  header h1 small{display:block;font-weight:400;font-size:var(--fs-xs);color:var(--muted)}
+  .pill{font-size:var(--fs-xs);border-radius:var(--r-sm);padding:4px 10px;background:var(--surface-2);color:var(--text-2)}
+  .tabs{display:flex;gap:4px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
+  .tab{border:0;background:transparent;min-height:48px;padding:0 16px;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent}
+  .tab:hover{color:var(--text)}
+  .tab.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+  main{padding:20px;max-width:1280px;margin:0 auto;overflow-x:hidden;min-height:calc(100dvh - 190px)}
+  .savebar{position:sticky;bottom:0;z-index:15;display:flex;align-items:center;gap:12px;justify-content:flex-end;padding:12px 20px;background:var(--surface);border-top:1px solid var(--border)}
+  .savebar .msg{flex:1;color:var(--muted);font-size:var(--fs-sm)}
+  .savebar.dirty .msg{color:var(--warn);font-weight:600}
+  .btn.sm{min-height:32px;padding:0 12px;font-size:var(--fs-sm)}
+  .btn.danger{color:var(--danger)}
+  .ib{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-sm);width:32px;height:32px;flex:0 0 32px;display:inline-grid;place-items:center;color:var(--text-2);padding:0;font-size:11px}
+  .ib:hover:not(:disabled){background:var(--surface-2)}
   .ib:disabled{opacity:.3}
-  .banner{background:#fff6dc;border:1px solid #f0d58a;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .banner b{color:#7a5200}
-  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
-  .panel h2{margin:0 0 10px;font-size:16px;color:var(--maroon);display:flex;align-items:center;gap:8px;justify-content:space-between}
-  label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px;font-weight:600}
-  input.i,select.i,textarea.i{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;background:#fff}
-  input.i:focus,select.i:focus,textarea.i:focus{outline:none;border-color:var(--gold)}
+  .banner{background:var(--warn-soft);border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;font-size:var(--fs-sm);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .banner b{color:var(--warn)}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
+  .panel h2{margin:0 0 12px;font-size:var(--fs-lg);font-weight:600;display:flex;align-items:center;gap:8px;justify-content:space-between}
+  label.f{display:block;font-size:var(--fs-xs);color:var(--muted);margin:12px 0 4px;font-weight:500}
+  input.i,select.i,textarea.i{width:100%;min-height:40px;border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:6px 12px;background:var(--surface)}
+  input.i:focus,select.i:focus,textarea.i:focus,.login input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
   /* units tab */
   .units-layout{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
   .units-layout>*{min-width:0}
-  main{overflow-x:hidden}
-  .ulist{max-height:calc(100vh - 250px);overflow:auto;margin:0 -6px;padding:0 6px}
-  .ugrp{font-size:12px;font-weight:700;color:var(--maroon);margin:12px 0 4px;text-transform:none}
-  .uit{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;border:1px solid transparent;cursor:pointer}
-  .uit:hover{background:#fbf5ec}
-  .uit.on{background:#fff2d6;border-color:#efd08c}
+  .ulist{max-height:calc(100dvh - 300px);overflow:auto;margin:0 -8px;padding:0 8px}
+  .ugrp{font-size:var(--fs-xs);font-weight:600;color:var(--muted);margin:16px 0 4px}
+  .uit{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:var(--r-sm);cursor:pointer}
+  .uit:hover{background:var(--bg)}
+  .uit.on{background:var(--primary-soft);color:var(--primary);box-shadow:inset 3px 0 0 var(--gold)}
   .uit .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .uit .ct{font-size:12px;color:var(--muted)}
-  .badge{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--maroon);color:#fff}
-  .mem{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fffdf9}
-  .mem .th{width:40px;height:50px;flex:0 0 40px;border-radius:7px;overflow:hidden;background:linear-gradient(135deg,#f3e3c5,#e8cf9c);display:grid;place-items:center;color:var(--maroon);font-weight:700;cursor:pointer}
-  .mem .th img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .uit .ct{font-size:var(--fs-xs);color:var(--muted);min-width:20px;text-align:right}
+  .badge{font-size:11px;font-weight:500;border-radius:5px;padding:1px 6px;background:var(--gold-soft);color:var(--text-2)}
+  .mem{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid var(--border)}
+  .mem .th,.pc .th,.phbig{overflow:hidden;background:var(--surface-2);display:grid;place-items:center;color:var(--muted);font-weight:600}
+  .mem .th{width:40px;height:50px;flex:0 0 40px;border-radius:var(--r-sm);cursor:pointer}
+  .mem .th img,.pc .th img,.phbig img{width:100%;height:100%;object-fit:cover;object-position:top}
   .mem .who{width:220px;flex:0 0 220px;min-width:0;cursor:pointer}
-  .mem .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mem .who b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mem .who small{color:var(--muted)}
   .mem input{flex:1;min-width:120px}
   .mem .ord{display:flex;gap:4px}
-  .addbox{position:relative;margin-top:6px}
-  .dd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.15);max-height:300px;overflow:auto;z-index:10}
+  .addbox{position:relative;margin-top:12px}
+  .dd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-lg);max-height:300px;overflow:auto;z-index:10}
   .dd div{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
-  .dd div:hover{background:#fff6e4}
+  .dd div:hover{background:var(--primary-soft)}
   .dd small{color:var(--muted)}
   /* people tab */
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   .toolbar input{flex:1;min-width:200px}
-  .fchip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:13px;color:var(--muted)}
-  .fchip.on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
-  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-  .pc{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;align-items:center}
-  .pc:hover{border-color:var(--gold)}
-  .pc .th{width:52px;height:65px;flex:0 0 52px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#f3e3c5,#e8cf9c);display:grid;place-items:center;color:var(--maroon);font-weight:700;font-size:20px}
-  .pc .th img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .fchip{border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--r-sm);min-height:40px;padding:0 14px;font-size:var(--fs-sm);color:var(--text-2)}
+  .fchip.on{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .pc{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:8px;cursor:pointer;align-items:center}
+  .pc:hover{border-color:var(--border-strong);box-shadow:var(--shadow-md)}
+  .pc .th{width:56px;height:70px;flex:0 0 56px;border-radius:var(--r-sm);font-size:20px}
   .pc .bd{min-width:0}
-  .pc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pc small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pc .warn{color:#b26a00}
+  .pc b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc small{display:block;color:var(--muted);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc .warn{color:var(--warn)}
   /* modal */
-  .modal{position:fixed;inset:0;z-index:50;background:rgba(30,10,15,.45);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(33,30,29,.5);display:none;align-items:flex-start;justify-content:center;padding:32px 12px;overflow:auto}
   .modal.on{display:flex}
-  .mbox{background:#fff;border-radius:18px;width:min(640px,100%);box-shadow:0 30px 60px rgba(0,0,0,.35);border-top:6px solid var(--gold)}
-  .mbox .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
-  .mbox .hd h3{margin:0;font-size:17px;color:var(--maroon)}
-  .mbox .bd{padding:6px 18px 16px}
-  .mbox .ft{display:flex;gap:8px;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);background:#fcf8f2;border-radius:0 0 18px 18px}
-  .phedit{display:flex;gap:16px;align-items:flex-start;margin-top:10px}
-  .phbig{width:132px;height:165px;flex:0 0 132px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#f3e3c5,#e8cf9c);display:grid;place-items:center;color:var(--maroon);font-size:48px;font-weight:700;outline:2px solid var(--gold);border:3px solid #fff}
-  .phbig img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .mbox{background:var(--surface);border-radius:var(--r-lg);width:min(640px,100%);box-shadow:var(--shadow-lg)}
+  .mbox .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border)}
+  .mbox .hd h3{font-size:var(--fs-lg);font-weight:600}
+  .mbox .bd{padding:8px 20px 20px}
+  .mbox .ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--border)}
+  .phedit{display:flex;gap:16px;align-items:flex-start;margin-top:8px}
+  .phbig{width:128px;height:160px;flex:0 0 128px;border-radius:var(--r-md);font-size:44px}
   .phbtns{display:flex;flex-direction:column;gap:8px}
-  .ulinks{margin-top:6px}
-  .ulinks div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;font-size:13.5px}
+  .ulinks div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm)}
   .ulinks small{color:var(--muted)}
-  .toastx{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#2b2125;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+  .toastx{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:var(--r-md);padding:10px 16px;z-index:60;opacity:0;transition:opacity var(--slow) var(--ease);pointer-events:none;max-width:90vw;width:max-content}
   .toastx.on{opacity:1}
-  .toastx.bad{background:var(--bad)}
-  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  .toastx.bad{background:var(--danger)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
-  .muted{color:var(--muted)}
-  .empty{color:var(--muted);text-align:center;padding:30px 10px}
+  .empty{color:var(--muted);text-align:center;padding:32px 12px}
   @media (max-width:860px){
-    .units-layout{grid-template-columns:1fr}
-    .ulist{max-height:none}
+    .units-layout,.grid2{grid-template-columns:1fr!important}
+    .ulist{max-height:50dvh}
+    main{padding:12px}
+    header{position:static;padding:12px}
     .mem{flex-wrap:wrap}
     .mem .who{flex:1 1 calc(100% - 140px);width:auto}
     .mem input{flex:1 1 100%;order:5}
-    .grid2{grid-template-columns:1fr}
-    header{position:static}
-    header h1{font-size:15px}
   }
 </style>
 </head>
@@ -134,30 +126,31 @@
 <!-- ============ LOGIN ============ -->
 <section class="login hidden" id="vLogin">
   <form class="box" id="loginForm">
-    <div style="font-size:40px">🔐</div>
+    <img src="assets/logo.png" alt="ตราวิทยาลัย" width="80" height="80">
     <h1>หลังบ้านสมุดโทรศัพท์</h1>
     <p>สำหรับผู้ดูแลข้อมูลเท่านั้น</p>
     <input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" required>
     <div class="err" id="loginErr"></div>
     <button class="btn pri" style="width:100%;height:44px" id="loginBtn">เข้าสู่ระบบ</button>
-    <p style="margin:16px 0 0"><a href="index.html" style="color:var(--maroon)">← กลับไปหน้าสมุด</a></p>
+    <p style="margin:16px 0 0"><a href="index.html">กลับไปหน้าสมุด</a></p>
   </form>
 </section>
 
 <!-- ============ APP ============ -->
 <section class="hidden" id="vApp">
   <header>
-    <h1>หลังบ้าน • สมุดโทรศัพท์บุคลากร<small id="hdSub"></small></h1>
+    <img src="assets/logo.png" alt="" width="40" height="40">
+    <h1>หลังบ้านสมุดโทรศัพท์<small id="hdSub"></small></h1>
     <span class="pill" id="modePill"></span>
-    <a class="hbtn" href="index.html" target="_blank">ดูสมุด ↗</a>
-    <button class="hbtn" id="btnReload" title="โหลดข้อมูลล่าสุด">⟳ โหลดใหม่</button>
-    <button class="hbtn" id="btnLogout">ออกจากระบบ</button>
+    <a class="btn sm" href="index.html" target="_blank">ดูสมุด</a>
+    <button class="btn sm" id="btnReload" title="โหลดข้อมูลล่าสุด">โหลดใหม่</button>
+    <button class="btn sm" id="btnLogout">ออกจากระบบ</button>
   </header>
   <nav class="tabs">
-    <button class="tab on" data-tab="units">🏢 หน่วยงาน / แผนก</button>
-    <button class="tab" data-tab="people">👤 บุคลากร</button>
-    <button class="tab" data-tab="settings">⚙️ ตั้งค่า</button>
-    <button class="tab" data-tab="backup">💾 สำรอง / นำเข้า</button>
+    <button class="tab on" data-tab="units">หน่วยงาน / แผนก</button>
+    <button class="tab" data-tab="people">บุคลากร</button>
+    <button class="tab" data-tab="settings">ตั้งค่า</button>
+    <button class="tab" data-tab="backup">สำรอง / นำเข้า</button>
   </nav>
   <main>
     <div id="banners"></div>
@@ -166,7 +159,7 @@
     <div data-pane="units">
       <div class="units-layout">
         <div class="panel">
-          <h2>หน่วยงานทั้งหมด <button class="btn sm gold" id="addUnit">+ เพิ่ม</button></h2>
+          <h2>หน่วยงานทั้งหมด <button class="btn sm" id="addUnit">+ เพิ่ม</button></h2>
           <div class="muted" style="font-size:12.5px">ลำดับในรายการนี้ = ลำดับในสมุด (กด ▲▼ เพื่อเลื่อน)</div>
           <div class="ulist" id="ulist"></div>
         </div>
@@ -181,7 +174,7 @@
         <button class="fchip" data-f="nophoto">ไม่มีรูป</button>
         <button class="fchip" data-f="nophone">ไม่มีเบอร์</button>
         <button class="fchip" data-f="nounit">ไม่สังกัดหน่วยงาน</button>
-        <button class="btn gold" id="addPerson">+ เพิ่มบุคลากร</button>
+        <button class="btn" id="addPerson">+ เพิ่มบุคลากร</button>
       </div>
       <div class="muted" id="pcount" style="margin-bottom:8px;font-size:13px"></div>
       <div class="pgrid" id="pgrid"></div>
@@ -191,11 +184,11 @@
     <div data-pane="settings" class="hidden">
       <div class="grid2" style="gap:16px">
         <div class="panel">
-          <h2>ข้อมูลหน้าปก</h2>
+          <h2>ข้อมูลหน้าแรก</h2>
           <label class="f">ชื่อสมุด</label><input class="i" data-s="title">
           <label class="f">ชื่อสถานศึกษา</label><input class="i" data-s="subtitle">
-          <label class="f">ปี / ฉบับ (แสดงบนหน้าปก)</label><input class="i" data-s="year" placeholder="ปีการศึกษา 2568">
-          <label class="f">เบอร์โทรสถานศึกษา (ปกหลัง)</label><input class="i" data-s="phone">
+          <label class="f">ปี / ฉบับ (แสดงบนหน้าแรก)</label><input class="i" data-s="year" placeholder="ปีการศึกษา 2568">
+          <label class="f">เบอร์โทรสถานศึกษา (หน้าแรกและหน้าท้าย)</label><input class="i" data-s="phone">
           <label class="f">ข้อความท้ายสมุด</label><input class="i" data-s="footer">
           <label class="f">โลโก้</label>
           <div style="display:flex;gap:10px;align-items:center">
@@ -218,7 +211,7 @@
         <div class="panel">
           <h2>สำรองข้อมูล</h2>
           <p class="muted">ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์ JSON เก็บไว้ หรือนำไปแทนไฟล์ <code>data/seed.json</code> ใน GitHub (เป็นข้อมูลสำรองเมื่อ API ใช้ไม่ได้)</p>
-          <button class="btn pri" id="dlJson">⬇ ดาวน์โหลด seed.json</button>
+          <button class="btn pri" id="dlJson">ดาวน์โหลด seed.json</button>
         </div>
         <div class="panel">
           <h2>นำเข้าข้อมูล</h2>
@@ -234,7 +227,7 @@
   <div class="savebar" id="savebar">
     <span class="msg" id="saveMsg">ข้อมูลเป็นปัจจุบัน</span>
     <button class="btn" id="btnDiscard" disabled>ยกเลิกการแก้ไข</button>
-    <button class="btn pri" id="btnSave" disabled>💾 บันทึก</button>
+    <button class="btn pri" id="btnSave" disabled>บันทึก</button>
   </div>
 </section>
 
@@ -245,7 +238,7 @@
     <div class="phedit">
       <div class="phbig" id="pmPhoto"></div>
       <div class="phbtns">
-        <button class="btn sm" id="pmUp">📷 อัปโหลดรูป</button>
+        <button class="btn sm" id="pmUp">อัปโหลดรูป</button>
         <button class="btn sm danger" id="pmDelPhoto">ลบรูป</button>
         <span class="muted" style="font-size:12px">รูปจะถูกครอปเป็นแนวตั้ง 4:5 อัตโนมัติ</span>
       </div>
@@ -267,6 +260,6 @@
 <input type="file" id="fileImg" accept="image/*" hidden>
 <div class="toastx" id="toastx"></div>
 
-<script src="assets/admin.js"></script>
+<script src="assets/admin.js?v=2"></script>
 </body>
 </html>

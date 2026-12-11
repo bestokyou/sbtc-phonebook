@@ -1,17 +1,21 @@
-/* สมุดโทรศัพท์แบบพลิกหน้า — สร้างหน้าหนังสือจากข้อมูล (ไม่ใช้ภาพ) */
+/* สมุดโทรศัพท์บุคลากร — แสดงทีละหน้าจากข้อมูล (การแบ่งหน้าและเลขหน้าเหมือนเดิม) */
 (function () {
   const $ = s => document.querySelector(s);
   const { esc, initials, digits, norm, photoUrl, PREFIX } = window.PB;
 
+  // จำนวนต่อหน้า: เลขหน้าใน #p= ขึ้นกับค่าเหล่านี้ อย่าเปลี่ยนโดยไม่ตั้งใจ
   const BASE = {
-    land: { w: 1000, h: 750, cols: 2, rows: 4, tocRows: 17 },   // จอกว้าง: 2 หน้าคู่ หน้าละ 2 คอลัมน์ × 4 คน
-    port: { w: 600, h: 920, cols: 1, rows: 5, tocRows: 24 },    // มือถือ: ทีละหน้า หน้าละ 5 คน
+    land: { cols: 2, rows: 4, tocRows: 17 },   // จอกว้าง
+    port: { cols: 1, rows: 5, tocRows: 24 },   // มือถือ / จอแนวตั้ง
   };
 
   let D = null;                 // ข้อมูลดิบ
   let M = null;                 // model: units, groups, persons
-  let mode = null, pages = [], loc = {}, flip = null, curIdx = 0;
+  let mode = null, pages = [], loc = {}, curIdx = 0;
   const START_HASH = location.hash;
+  const wide = window.matchMedia('(min-width: 1100px)');
+
+  const icon = n => '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 
   /* ======================= boot ======================= */
   PB.loadData().then(({ data, source }) => {
@@ -22,9 +26,9 @@
     mount();
     bindUI();
     handleDeepLink();
-    setTimeout(() => $('#boot').classList.add('hide'), 200);
   }).catch(e => {
-    $('#bootErr').textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + e.message;
+    console.error(e);
+    $('#view').innerHTML = '<div class="empty"><b>โหลดข้อมูลไม่สำเร็จ</b><p>' + esc(e.message) + '</p><div class="acts" style="justify-content:center"><button class="btn pri" onclick="location.reload()">ลองอีกครั้ง</button></div></div>';
   });
 
   function applyBranding() {
@@ -32,8 +36,9 @@
     $('#title').textContent = s.title || 'สมุดโทรศัพท์บุคลากร';
     $('#subtitle').textContent = s.subtitle || PB.CFG.COLLEGE || '';
     document.title = (s.title || 'สมุดโทรศัพท์') + ' ' + (s.subtitle || '');
-    if (s.logo) $('#logo').innerHTML = '<img alt="" src="' + esc(photoUrl(s.logo)) + '">';
+    if (s.logo) $('#logo').src = photoUrl(s.logo);
   }
+  function logoSrc() { return (D.settings || {}).logo ? photoUrl(D.settings.logo) : 'assets/logo.png'; }
 
   /* ======================= model ======================= */
   function buildModel() {
@@ -108,155 +113,147 @@
   }
 
   /* ======================= render ======================= */
-  function photo(p, cls) {
-    const u = photoUrl(p.photo);
-    return '<div class="' + cls + '">' + (u ? '<img loading="lazy" alt="" src="' + esc(u) + '" onerror="this.remove()">' : '') + esc(initials(p.name)) + '</div>';
+  function photo(p, size) {
+    const u = photoUrl(p.photo), i = esc(initials(p.name));
+    return '<div class="photo ' + size + '" data-i="' + i + '">' + (u ? '<img loading="lazy" decoding="async" alt="" src="' + esc(u) + '">' : i) + '</div>';
   }
-  function photoOnly(p, cls) {
-    const u = photoUrl(p.photo);
-    return '<div class="' + cls + '">' + (u ? '<img loading="lazy" alt="" src="' + esc(u) + '" onerror="this.parentNode.textContent=\'' + esc(initials(p.name)) + '\'">' : esc(initials(p.name))) + '</div>';
-  }
+  // รูปเสีย → แสดงอักษรแรกของชื่อแทน
+  document.addEventListener('error', e => {
+    const box = e.target.tagName === 'IMG' && e.target.closest('.photo');
+    if (box) box.textContent = box.dataset.i;
+  }, true);
+
+  // ตัดบรรทัดเฉพาะตรงช่องว่าง ไม่ให้นามสกุลขาดกลางคำ
+  function nameHtml(n) { return String(n).split(/\s+/).map(w => '<span class="w">' + esc(w) + '</span>').join(' '); }
   function isHead(duty) { return /^หัวหน้า/.test(duty || ''); }
   function dutyHtml(d) { return esc(d).replace(/\s*\/\s*/g, ' • '); }
+  function unitCount(g) {
+    const ids = new Set();
+    g.units.forEach(u => u.members.forEach(m => ids.add(m.person.id)));
+    return ids.size;
+  }
 
   function card(u, m) {
     const p = m.person;
-    return '<button class="card' + (isHead(m.duty) && u.members[0] === m ? ' head' : '') + '" id="c_' + u.id + '_' + p.id + '" data-pid="' + p.id + '">' +
-      photoOnly(p, 'pf') +
-      '<div class="in"><div class="nm">' + esc(p.name) + '</div>' +
+    return '<article class="card' + (isHead(m.duty) && u.members[0] === m ? ' head' : '') + '" id="c_' + u.id + '_' + p.id + '">' +
+      '<button class="open" data-pid="' + p.id + '" aria-label="ดูข้อมูล ' + esc(p.name) + '"></button>' +
+      photo(p, 'md') +
+      '<div class="body"><h3 class="nm">' + nameHtml(p.name) + '</h3>' +
       (p.position ? '<div class="ps">' + esc(p.position) + '</div>' : '') +
       (m.duty ? '<div class="dt">' + dutyHtml(m.duty) + '</div>' : '') +
-      (p.phone ? '<div class="ph">☎ ' + esc(p.phone) + '</div>' : '') +
-      '</div></button>';
+      (p.phone ? '<a class="tel" href="tel:' + digits(p.phone) + '" aria-label="โทรหา ' + esc(p.name) + ' ' + esc(p.phone) + '">' + icon('phone') + esc(p.phone) + '</a>'
+        : '<span class="nophone">ยังไม่มีเบอร์โทร</span>') +
+      '</div></article>';
   }
 
-  function ribbon(text, cont, extraCls) {
-    const long = text.length > 28 ? ' long' : '';
-    return '<div class="ribbon' + long + (extraCls || '') + '">' + esc(text) + (cont ? '<small>(ต่อ)</small>' : '') + '</div>';
+  function tile(go, name, sub) {
+    return '<button class="tile" data-go="' + go + '"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + icon('next') + '</button>';
+  }
+  function unitTiles(units) {
+    return '<div class="tiles">' + units.map(u => tile(M.firstOfUnit[u.id], u.name, u.members.length + ' คน')).join('') + '</div>';
   }
 
-  function foot(pg, n) {
+  function renderFront() {
     const s = D.settings || {};
-    return '<div class="pfoot"><span>' + esc(pg.group || s.subtitle || '') + '</span><b>' + n + '</b></div>';
+    const execs = M.units.filter(u => u.type === 'cover' && u.members[0]);
+    const total = Object.keys(M.persons).length;
+    return '<div class="hero"><img src="' + esc(logoSrc()) + '" alt="" width="112" height="112"><div>' +
+      '<h1>' + esc(s.title || 'สมุดโทรศัพท์บุคลากร') + '</h1><p>' + esc(s.subtitle || '') + '</p>' +
+      '<div class="meta">' + (s.year ? '<span>' + esc(s.year) + '</span>' : '') +
+      '<span>บุคลากร ' + total + ' คน • ' + M.units.length + ' หน่วยงาน</span>' +
+      (s.phone ? '<a href="tel:' + digits(s.phone) + '">' + icon('phone') + 'วิทยาลัย ' + esc(s.phone) + '</a>' : '') + '</div></div></div>' +
+      (execs.length ? '<section class="block"><h2>ผู้บริหารสถานศึกษา</h2><div class="execs">' + execs.map(u => {
+        const p = u.members[0].person;
+        return '<button class="exec" data-pid="' + p.id + '">' + photo(p, '') + '<b>' + nameHtml(p.name) + '</b><small>' + esc(p.position || u.name) + '</small></button>';
+      }).join('') + '</div></section>' : '') +
+      '<section class="block"><h2>เลือกดูตามฝ่ายและแผนก</h2><div class="tiles">' +
+      M.groups.map(G => {
+        const lists = G.units.filter(u => u.type !== 'cover').length;
+        return tile(M.firstOfGroup[G.name], G.name, (lists ? lists + ' หน่วยงาน • ' : '') + unitCount(G) + ' คน');
+      }).join('') + '</div></section>';
   }
 
-  function renderPage(pg, idx, md) {
-    const n = idx + 1, B = BASE[md];
-    const s = D.settings || {};
-    let h = '';
-    if (pg.kind === 'front' || pg.kind === 'back') {
-      const logo = s.logo ? '<img alt="" src="' + esc(photoUrl(s.logo)) + '">' : '☎';
-      if (pg.kind === 'front') {
-        h = '<div class="front"><div class="seal">' + logo + '</div><h2>' + esc(s.title || 'สมุดโทรศัพท์บุคลากร') + '</h2><h3>' + esc(s.subtitle || '') + '</h3>' +
-          (s.year ? '<div class="yr">' + esc(s.year) + '</div>' : '') + '<div class="hint">ปัดหรือกดลูกศรเพื่อเปิดอ่าน ›</div></div>';
-      } else {
-        h = '<div class="back"><div class="front"><div class="seal">' + logo + '</div><h2>' + esc(s.subtitle || '') + '</h2>' +
-          (s.phone ? '<p>โทรศัพท์ ' + esc(s.phone) + '</p>' : '') + (s.footer ? '<p style="font-size:15px;opacity:.75">' + esc(s.footer) + '</p>' : '') +
-          (D.updated ? '<p style="font-size:13px;opacity:.6">ปรับปรุงข้อมูล ' + esc(D.updated) + '</p>' : '') + '</div></div>';
-      }
-      return '<div class="sheet ' + md + '">' + h + '</div>';
-    }
-    if (pg.kind === 'toc') {
-      const per = B.tocRows;
-      let cols = '';
-      for (let c = 0; c < B.cols; c++) {
-        const part = pg.lines.slice(c * per, (c + 1) * per);
-        cols += '<div class="tc">' + part.map(l => l.t === 'g'
-          ? '<button class="toc-g" data-go="' + l.page + '"><span>' + esc(l.group.name) + '</span><span>' + (l.page + 1) + '</span></button>'
-          : '<button class="toc-u" data-go="' + l.page + '"><span class="t">' + esc(l.unit.name) + '</span><span class="dots"></span><span class="n">' + (l.page + 1) + '</span></button>').join('') + '</div>';
-      }
-      h = '<div class="frame"></div>' + ribbon(pg.part ? 'สารบัญ (ต่อ)' : 'สารบัญ', false) + '<div class="tocp">' + cols + '</div>' + foot({ group: '' }, n);
-      return '<div class="sheet ' + md + '" style="--rb:1">' + h.replace('class="ribbon', 'style="left:50%;transform:translateX(-50%)" class="ribbon') + '</div>';
-    }
-    if (pg.kind === 'cover') {
-      const m = pg.unit.members[0];
-      const p = m ? m.person : { name: '—', id: '' };
-      h = '<div class="frame"></div><div class="cv"><div class="ornament"></div>' +
-        '<button class="cvbtn" id="c_' + pg.unit.id + '_' + p.id + '" data-pid="' + p.id + '">' +
-        photoOnly(p, 'big') +
-        '<div class="txt"><div class="grp">' + esc(pg.group) + '</div><div class="pn">' + esc(p.name) + '</div>' +
-        (p.position ? '<div class="pp">' + esc(p.position) + '</div>' : '') +
-        (p.phone ? '<div class="pt">☎ ' + esc(p.phone) + '</div>' : '') + '</div></button></div>' + foot(pg, n);
-      return '<div class="sheet ' + md + '">' + h + '</div>';
-    }
-    if (pg.kind === 'divider') {
-      h = '<div class="frame"></div><div class="dv"><h2>' + esc(pg.group) + '</h2><div class="ul">' +
-        pg.units.map(u => '<span>' + esc(u.name) + '</span>').join('') + '</div></div>' + foot(pg, n);
-      return '<div class="sheet ' + md + '">' + h + '</div>';
-    }
-    // list
-    const same = pg.cols.length === 2 && pg.cols[0].unit.id === pg.cols[1].unit.id;
-    h = '<div class="frame"></div>';
-    if (md === 'port' || same) {
-      const c0 = pg.cols[0];
-      h += ribbon(c0.unit.name, c0.cont).replace('class="ribbon', 'style="left:50%;transform:translateX(-50%)" class="ribbon');
-    }
-    pg.cols.forEach((c, i) => {
-      h += '<div class="col c' + i + '">';
-      if (md === 'land' && !same) h += ribbon(c.unit.name, c.cont);
-      h += '<div class="cards">' + (c.items.length ? c.items.map(m => card(c.unit, m)).join('') : '<div class="emptycol">ยังไม่มีรายชื่อ</div>') + '</div></div>';
+  function renderToc(pg) {
+    return '<h1 class="title">สารบัญ' + (pg.part ? ' (ต่อ)' : '') + '</h1><div class="index">' + pg.lines.map(l => {
+      const name = l.t === 'g' ? l.group.name : l.unit.name;
+      return '<button class="' + (l.t === 'g' ? 'grp' : '') + '" data-go="' + l.page + '"><span>' + esc(name) + '</span><span class="n">' + (l.page + 1) + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  function renderCover(pg) {
+    const m = pg.unit.members[0];
+    const p = m ? m.person : null;
+    const others = M.units.filter(u => u.group === pg.group && u.type !== 'cover');
+    return '<h1 class="title">' + esc(pg.group) + '</h1>' +
+      (p ? '<div class="profile" id="c_' + pg.unit.id + '_' + p.id + '">' + photo(p, 'lg') + '<div>' +
+        '<h2>' + nameHtml(p.name) + '</h2>' + (p.position ? '<div class="ps">' + esc(p.position) + '</div>' : '') +
+        (p.phone ? '<span class="num">' + esc(p.phone) + '</span>' : '') +
+        '<div class="acts">' + (p.phone ? '<a class="btn pri" href="tel:' + digits(p.phone) + '">' + icon('phone') + 'โทร</a>' : '') +
+        '<button class="btn" data-pid="' + p.id + '">ดูหน้าที่ทั้งหมด</button></div></div></div>'
+        : '<div class="none">ยังไม่มีรายชื่อ</div>') +
+      (others.length ? '<section class="block"><h2>หน่วยงานในฝ่าย</h2>' + unitTiles(others) + '</section>' : '');
+  }
+
+  function renderDivider(pg) {
+    return '<h1 class="title">' + esc(pg.group) + '</h1><p class="eyebrow">' + pg.units.length + ' หน่วยงาน</p><section class="block">' + unitTiles(pg.units) + '</section>';
+  }
+
+  function renderList(pg) {
+    // สองคอลัมน์ของหน่วยงานเดียวกัน = หัวข้อเดียว
+    const secs = [];
+    pg.cols.forEach(c => {
+      const last = secs[secs.length - 1];
+      if (last && last.unit.id === c.unit.id) last.items = last.items.concat(c.items);
+      else secs.push({ unit: c.unit, items: c.items.slice(), cont: c.cont });
     });
-    h += foot(pg, n);
-    return '<div class="sheet ' + md + '">' + h + '</div>';
+    return '<p class="sr-only">' + esc(pg.group) + '</p>' + secs.map(s =>
+      '<section class="sec" id="u_' + s.unit.id + '"><div class="sec-hd"><div><div class="eyebrow">' + esc(pg.group) + '</div>' +
+      '<h2>' + esc(s.unit.name) + (s.cont ? ' (ต่อ)' : '') + '</h2></div><span class="count">' + s.unit.members.length + ' คน</span></div>' +
+      (s.items.length ? '<div class="grid">' + s.items.map(m => card(s.unit, m)).join('') + '</div>' : '<div class="none">ยังไม่มีรายชื่อ</div>') +
+      '</section>').join('');
   }
 
-  /* ======================= mount flipbook ======================= */
-  function stageBox() {
-    const st = $('#stage'), cs = getComputedStyle(st);
-    return {
-      W: st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
-      H: st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
-    };
+  function renderBack() {
+    const s = D.settings || {};
+    return '<div class="closing"><img src="' + esc(logoSrc()) + '" alt="" width="128" height="128">' +
+      '<h1 class="title">' + esc(s.subtitle || '') + '</h1>' +
+      (s.footer ? '<p class="eyebrow">' + esc(s.footer) + '</p>' : '') +
+      '<div class="acts" style="justify-content:center">' + (s.phone ? '<a class="btn pri" href="tel:' + digits(s.phone) + '">' + icon('phone') + 'โทร ' + esc(s.phone) + '</a>' : '') +
+      '<button class="btn" data-go="0">กลับหน้าแรก</button></div>' +
+      (D.updated ? '<p class="updated">ปรับปรุงข้อมูล ' + esc(D.updated) + '</p>' : '') + '</div>';
   }
+
+  const RENDER = { front: renderFront, toc: renderToc, cover: renderCover, divider: renderDivider, list: renderList, back: renderBack };
+
+  /* ======================= mount ======================= */
+  // เกณฑ์เดียวกับรุ่นเดิม เพื่อให้อุปกรณ์เดิมได้เลขหน้าเดิม
   function pickMode() {
-    const { W, H } = stageBox();
+    const small = innerWidth <= 640;
+    const W = innerWidth - (small ? 12 : 128);
+    const H = innerHeight - (small ? 178 : 156);
     return (W < 760 || W / H < 1.05) ? 'port' : 'land';
   }
-  function sizeFor(md) {
-    const { W, H } = stageBox(), B = BASE[md];
-    const ratio = B.h / B.w;
-    let pw = md === 'land' ? W / 2 : W;
-    if (pw * ratio > H) pw = H / ratio;
-    pw = Math.floor(pw);
-    return { pw, ph: Math.floor(pw * ratio) };
-  }
 
-  let lastSize = '';
   function mount(keepKey) {
-    const md = pickMode();
-    const sz = sizeFor(md);
-    lastSize = md + sz.pw;
-    mode = md;
-    const P = paginate(md);
+    mode = pickMode();
+    const P = paginate(mode);
     pages = P.pages; loc = P.loc; M.firstOfUnit = P.firstOfUnit; M.firstOfGroup = P.firstOfGroup;
-
-    if (flip) { try { flip.destroy(); } catch (e) {} flip = null; }
-    const wrap = $('#bookWrap');
-    wrap.innerHTML = '<div id="book"></div>';
-    wrap.style.width = (md === 'land' ? sz.pw * 2 : sz.pw) + 'px';
-    wrap.style.setProperty('--sc', sz.pw / BASE[md].w);
-    const book = $('#book');
-    book.innerHTML = pages.map((pg, i) =>
-      '<div class="page"' + (pg.kind === 'front' || pg.kind === 'back' ? ' data-density="hard"' : '') + '>' + renderPage(pg, i, md) + '</div>').join('');
-
-    flip = new St.PageFlip(book, {
-      width: sz.pw, height: sz.ph, size: 'fixed',
-      showCover: true, usePortrait: true, drawShadow: true, maxShadowOpacity: .4,
-      flippingTime: 700, mobileScrollSupport: false, clickEventForward: true,
-      disableFlipByClick: true, showPageCorners: true, swipeDistance: 25,
-    });
-    flip.loadFromHTML(book.querySelectorAll('.page'));
-    flip.on('flip', e => onPage(e.data));
-
-    $('#slider').max = pages.length;
     $('#pgTotal').textContent = '/ ' + pages.length;
-    buildDrawerToc();
+    buildToc();
 
     let start = 0;
     if (keepKey && loc[keepKey] != null) start = loc[keepKey];
     else if (typeof keepKey === 'number') start = Math.min(keepKey, pages.length - 1);
-    if (start) flip.turnToPage(start);
-    onPage(start);
+    show(start);
+  }
+
+  function show(i, opt) {
+    curIdx = Math.max(0, Math.min(i, pages.length - 1));
+    const pg = pages[curIdx], view = $('#view');
+    view.innerHTML = RENDER[pg.kind](pg);
+    view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
+    if (!(opt && opt.keepScroll)) window.scrollTo(0, 0);
+    onPage();
   }
 
   function currentKey() {
@@ -270,33 +267,31 @@
   let rT;
   window.addEventListener('resize', () => {
     clearTimeout(rT);
-    rT = setTimeout(() => {
-      const md = pickMode(), sz = sizeFor(md);
-      if (md + sz.pw !== lastSize) mount(currentKey());
-    }, 250);
+    rT = setTimeout(() => { if (pages.length && pickMode() !== mode) mount(currentKey()); }, 250);
   });
 
-  function visiblePair(i) {
-    const n = pages.length;
-    if (flip && flip.getOrientation() === 'landscape' && i > 0) {
-      const a = i % 2 ? i : i - 1;
-      return [a, a + 1 < n ? a + 1 : null];
-    }
-    return [i, null];
-  }
-
-  function onPage(i) {
-    curIdx = i;
-    const [a, b] = visiblePair(i);
-    $('#goPage').value = b != null ? (a + 1) + '-' + (b + 1) : (a + 1);
-    $('#slider').value = a + 1;
-    const lbl = [pages[a], b != null ? pages[b] : null].filter(Boolean).map(pageLabel).filter(Boolean);
-    $('#sectLbl').textContent = [...new Set(lbl)].join(' • ');
-    document.querySelectorAll('.dtoc a').forEach(x => {
-      const p = +x.dataset.go;
-      x.classList.toggle('cur', p === a || p === b);
+  function onPage() {
+    const n = curIdx + 1;
+    $('#goPage').value = n;
+    $('#bar').style.transform = 'scaleX(' + (n / pages.length) + ')';
+    $('#fPrev').disabled = $('#fFirst').disabled = curIdx === 0;
+    $('#fNext').disabled = $('#fLast').disabled = curIdx === pages.length - 1;
+    const pg = pages[curIdx];
+    $('#sectLbl').textContent = 'หน้า ' + n + ' ' + pageLabel(pg);
+    const onUnits = pg.kind === 'list' ? pg.cols.map(c => c.unit.id) : [];
+    let first = null;
+    document.querySelectorAll('#dtoc button').forEach(b => {
+      const cur = b.dataset.unit ? onUnits.includes(b.dataset.unit)
+        : b.dataset.group ? (pg.kind === 'cover' || pg.kind === 'divider') && pg.group === b.dataset.group
+        : +b.dataset.go === curIdx;
+      b.classList.toggle('cur', cur);
+      if (cur) { b.setAttribute('aria-current', 'page'); first = first || b; } else b.removeAttribute('aria-current');
     });
-    try { history.replaceState(null, '', '#p=' + (a + 1)); } catch (e) {}
+    if (first) {
+      const box = $('#dtoc'), r = first.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (r.top < br.top || r.bottom > br.bottom) box.scrollTop += r.top - br.top - br.height / 3;
+    }
+    try { history.replaceState(null, '', '#p=' + n); } catch (e) {}
   }
   function pageLabel(pg) {
     if (pg.kind === 'list') return pg.cols.map(c => c.unit.name).filter((v, i, s) => s.indexOf(v) === i).join(' / ');
@@ -307,33 +302,43 @@
 
   function goTo(idx, opt) {
     opt = opt || {};
-    if (idx == null || !flip) return;
-    const [a, b] = visiblePair(curIdx);
-    const alreadyVisible = idx === a || idx === b;
-    if (!alreadyVisible) {
-      if (Math.abs(idx - curIdx) > 6 || opt.instant) { flip.turnToPage(idx); onPage(idx); }
-      else flip.flip(idx, 'top');
-    }
-    if (opt.cardId) setTimeout(() => {
-      const el = document.getElementById(opt.cardId);
-      if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-    }, alreadyVisible ? 30 : 850);
+    if (idx == null || !pages.length) return;
+    if (idx !== curIdx) show(idx);
+    const target = (opt.cardId && document.getElementById(opt.cardId)) || (opt.anchor && document.getElementById(opt.anchor));
+    if (!target) { if (!opt.cardId) window.scrollTo(0, 0); return; }
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ block: opt.cardId ? 'center' : 'start' });
+      if (opt.cardId) { target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash'); }
+    });
   }
+  const step = d => { if (curIdx + d >= 0 && curIdx + d < pages.length) show(curIdx + d); };
 
-  /* ======================= drawer TOC ======================= */
-  function buildDrawerToc() {
-    let h = '';
+  /* ======================= สารบัญ ======================= */
+  function buildToc() {
+    const item = (go, name, extra) => '<button' + extra + ' data-go="' + go + '"><span>' + esc(name) + '</span><span class="n">' + (go + 1) + '</span></button>';
+    let h = item(0, 'หน้าแรก', '');
     M.groups.forEach(G => {
-      h += '<div class="grp" data-go="' + M.firstOfGroup[G.name] + '">' + esc(G.name) + '</div>';
-      G.units.filter(u => u.type !== 'cover').forEach(u => {
-        const p = M.firstOfUnit[u.id];
-        h += '<a data-go="' + p + '"><span>' + esc(u.name) + '</span><span>หน้า ' + (p + 1) + '</span></a>';
-      });
+      h += item(M.firstOfGroup[G.name], G.name, ' class="grp" data-group="' + esc(G.name) + '"');
+      G.units.filter(u => u.type !== 'cover').forEach(u => h += item(M.firstOfUnit[u.id], u.name, ' data-unit="' + u.id + '"'));
     });
     $('#dtoc').innerHTML = h;
   }
-  function openDrawer() { $('#drawer').classList.add('on'); $('#shade').classList.add('on'); }
-  function closeDrawer() { $('#drawer').classList.remove('on'); $('#shade').classList.remove('on'); }
+  // จอกว้าง: ปุ่มสารบัญซ่อน/แสดงแถบข้าง  จอแคบ: เปิดเป็นแผงเลื่อน
+  function tocOpen() { return wide.matches ? !document.body.classList.contains('side-off') : document.body.classList.contains('drawer-on'); }
+  function setToc(on) {
+    if (wide.matches) document.body.classList.toggle('side-off', !on);
+    else {
+      document.body.classList.toggle('drawer-on', on);
+      $('#shade').classList.toggle('on', on);
+      if (on) setTimeout(() => $('#tocClose').focus(), 60);
+    }
+    $('#btnToc').setAttribute('aria-expanded', String(on));
+  }
+  function closeDrawer() { if (!wide.matches && tocOpen()) { setToc(false); $('#btnToc').focus(); } }
+  wide.addEventListener('change', () => {
+    document.body.classList.remove('drawer-on'); $('#shade').classList.remove('on');
+    $('#btnToc').setAttribute('aria-expanded', String(tocOpen()));
+  });
 
   /* ======================= search ======================= */
   let kb = -1, lastQ = '';
@@ -341,7 +346,7 @@
     const raw = $('#q').value.trim();
     $('#searchBox').classList.toggle('has', !!raw);
     const box = $('#results');
-    if (!raw) { box.classList.remove('open'); return; }
+    if (!raw) { openResults(false); lastQ = ''; return; }
     if (raw === lastQ && box.classList.contains('open')) return;
     lastQ = raw; kb = -1;
     const q = norm(raw), qd = digits(raw);
@@ -366,22 +371,29 @@
       h += '<div class="rs-sec">หน่วยงาน / แผนก</div>';
       units.forEach(u => {
         const pg = u.type === 'cover' ? M.firstOfGroup[u.group] : M.firstOfUnit[u.id];
-        h += '<div class="ri" data-go="' + pg + '" data-label="' + esc(u.name) + '"><div class="av sec">§</div><div class="bd"><div class="nm">' + hl(u.name, raw) +
+        h += '<div class="ri" role="option" data-go="' + pg + '" data-anchor="u_' + u.id + '" data-label="' + esc(u.name) + '"><div class="photo sm">' + icon('unit') + '</div><div class="bd"><div class="nm">' + hl(u.name, raw) +
           '</div><div class="sub">' + esc(u.group) + ' • หน้า ' + (pg + 1) + ' • ' + u.members.length + ' คน</div></div></div>';
       });
     }
     if (hits.length) {
       h += '<div class="rs-sec">บุคลากร</div>';
       hits.slice(0, 60).forEach(({ p, ms }) => {
-        h += '<div class="ri" data-pid="' + p.id + '" data-go="' + ms[0].page + '" data-card="' + ms[0].cardId + '">' + photoOnly(p, 'av') +
+        h += '<div class="ri" role="option" data-pid="' + p.id + '" data-go="' + ms[0].page + '" data-card="' + ms[0].cardId + '">' + photo(p, 'sm') +
           '<div class="bd"><div class="nm">' + hl(p.name, raw) + '</div><div class="sub">' + hl(p.position || '', raw) + '</div>' +
           '<div class="chips">' + ms.map(m => '<button class="chip" data-pid="' + p.id + '" data-go="' + m.page + '" data-card="' + m.cardId + '">หน้า ' + (m.page + 1) + ' · ' + esc(shortU(m.unit.name)) + '</button>').join('') + '</div></div>' +
-          (p.phone ? '<a class="tel" href="tel:' + digits(p.phone) + '" onclick="event.stopPropagation()">☎ ' + hl(p.phone, raw) + '</a>' : '') + '</div>';
+          (p.phone ? '<a class="call" href="tel:' + digits(p.phone) + '" onclick="event.stopPropagation()">' + icon('phone') + hl(p.phone, raw) + '</a>' : '') + '</div>';
       });
     }
-    if (!hits.length && !units.length) h += '<div class="empty">ไม่พบ “' + esc(raw) + '”<br><small>ลองพิมพ์แค่ชื่อต้น หรือเลขท้ายเบอร์ 4 ตัว</small></div>';
+    if (!hits.length && !units.length) h = '<div class="empty">' + icon('search') + '<b>ไม่พบ “' + esc(raw) + '”</b>ลองพิมพ์แค่ชื่อต้น หรือเลขท้ายเบอร์ 4 ตัว</div>';
     box.innerHTML = h;
-    box.classList.add('open');
+    box.querySelectorAll('.ri').forEach((el, k) => el.id = 'opt' + k);
+    box.scrollTop = 0;
+    openResults(true);
+  }
+  function openResults(on) {
+    $('#results').classList.toggle('open', on);
+    $('#q').setAttribute('aria-expanded', String(on));
+    if (!on) $('#q').removeAttribute('aria-activedescendant');
   }
   function shortU(n) { return String(n).replace(/^แผนกวิชา/, 'แผนก'); }
 
@@ -397,9 +409,9 @@
   }
 
   function pick(el) {
-    $('#results').classList.remove('open'); $('#q').blur();
+    openResults(false); $('#q').blur();
     const go = +el.dataset.go;
-    goTo(go, { cardId: el.dataset.card });
+    goTo(go, { cardId: el.dataset.card, anchor: el.dataset.anchor });
     if (el.dataset.pid) {
       const p = M.persons[el.dataset.pid];
       const m = memberships(p.id).find(x => x.page === go);
@@ -407,25 +419,27 @@
     } else toast('<b>' + esc(el.dataset.label || '') + '</b><span>เปิดไปหน้า ' + (go + 1) + '</span>');
   }
 
-  /* ======================= person modal ======================= */
+  /* ======================= person dialog ======================= */
   function openPerson(pid) {
     const p = M.persons[pid]; if (!p) return;
     const ms = memberships(pid);
-    $('#mBox').innerHTML = '<button class="x" id="mX">✕</button><div class="pd">' + photoOnly(p, 'big') +
-      '<h3>' + esc(p.name) + '</h3><div class="ps">' + esc(p.position || '') + '</div>' +
-      (p.phone ? '<div class="acts"><a class="call" href="tel:' + digits(p.phone) + '">☎ โทร ' + esc(p.phone) + '</a><button class="copy" data-copy="' + esc(p.phone) + '">คัดลอกเบอร์</button></div>' : '') +
-      '<div class="units">' + ms.map(m => '<div class="u" data-go="' + m.page + '" data-card="' + m.cardId + '"><div><b>' + esc(m.unit.name) + '</b><small>' + esc(m.duty || m.unit.group) + '</small></div><span class="go">หน้า ' + (m.page + 1) + ' ›</span></div>').join('') + '</div></div>';
-    $('#modal').classList.add('on');
+    $('#mBox').innerHTML = '<button class="iconbtn x" id="mX" aria-label="ปิด">' + icon('x') + '</button><div class="pd">' + photo(p, 'lg') +
+      '<h3>' + nameHtml(p.name) + '</h3><div class="ps">' + esc(p.position || '') + '</div>' +
+      (p.phone ? '<div class="acts"><a class="btn pri" href="tel:' + digits(p.phone) + '">' + icon('phone') + 'โทร ' + esc(p.phone) + '</a><button class="btn" data-copy="' + esc(p.phone) + '">' + icon('copy') + '<span>คัดลอกเบอร์</span></button></div>' : '') +
+      '<div class="units">' + ms.map(m => '<button data-go="' + m.page + '" data-card="' + m.cardId + '"><span><b>' + esc(m.unit.name) + '</b><small>' + (m.duty ? dutyHtml(m.duty) : esc(m.unit.group)) + '</small></span><span class="go">หน้า ' + (m.page + 1) + '</span></button>').join('') + '</div></div>';
+    const d = $('#modal');
+    if (!d.open) d.showModal();
   }
-  function closeModal() { $('#modal').classList.remove('on'); }
+  function closeModal() { const d = $('#modal'); if (d.open) d.close(); }
 
   let tT;
   function toast(html, phone) {
     $('#toastTxt').innerHTML = html;
     const t = $('#toastTel');
-    if (phone) { t.style.display = ''; t.href = 'tel:' + digits(phone); t.textContent = '☎ ' + phone; } else t.style.display = 'none';
+    t.hidden = !phone;
+    if (phone) { t.href = 'tel:' + digits(phone); t.innerHTML = icon('phone') + esc(phone); }
     $('#toast').classList.add('on');
-    clearTimeout(tT); tT = setTimeout(() => $('#toast').classList.remove('on'), 9000);
+    clearTimeout(tT); tT = setTimeout(() => $('#toast').classList.remove('on'), 7000);
   }
 
   /* ======================= UI ======================= */
@@ -438,50 +452,70 @@
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault(); if (!items.length) return;
         kb = (kb + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-        items.forEach((x, k) => x.classList.toggle('kb', k === kb)); items[kb].scrollIntoView({ block: 'nearest' });
-      } else if (e.key === 'Enter') { const el = items[kb >= 0 ? kb : 0]; if (el) pick(el); }
-      else if (e.key === 'Escape') { $('#results').classList.remove('open'); q.blur(); }
+        items.forEach((x, k) => { x.classList.toggle('kb', k === kb); x.setAttribute('aria-selected', String(k === kb)); });
+        q.setAttribute('aria-activedescendant', items[kb].id);
+        items[kb].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') { const el = items[kb >= 0 ? kb : 0]; if (el && $('#results').classList.contains('open')) pick(el); }
+      else if (e.key === 'Escape') { openResults(false); q.blur(); }
     });
     $('#clr').onclick = () => { q.value = ''; runSearch(); q.focus(); };
     $('#results').addEventListener('click', e => { const el = e.target.closest('[data-go]'); if (el) pick(el); });
-    document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) $('#results').classList.remove('open'); });
+    document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) openResults(false); });
+    $('#searchBox').addEventListener('focusout', e => { if (e.relatedTarget && !$('#searchBox').contains(e.relatedTarget)) openResults(false); });
 
-    // คลิกภายในหนังสือ: การ์ดคน / สารบัญ
-    $('#bookWrap').addEventListener('click', e => {
+    // คลิกในเนื้อหา: บัตรบุคคล / ลิงก์ไปหน้า
+    $('#view').addEventListener('click', e => {
       const go = e.target.closest('[data-go]');
       if (go) { goTo(+go.dataset.go); return; }
       const c = e.target.closest('[data-pid]');
-      if (c && c.dataset.pid) openPerson(c.dataset.pid);
+      if (c) openPerson(c.dataset.pid);
     });
 
-    $('#navPrev').onclick = $('#fPrev').onclick = () => flip.flipPrev();
-    $('#navNext').onclick = $('#fNext').onclick = () => flip.flipNext();
+    $('#home').onclick = () => goTo(0);
+    $('#fPrev').onclick = () => step(-1);
+    $('#fNext').onclick = () => step(1);
     $('#fFirst').onclick = () => goTo(0);
     $('#fLast').onclick = () => goTo(pages.length - 1);
-    $('#slider').addEventListener('input', e => { const i = +e.target.value - 1; flip.turnToPage(i); onPage(i); });
     const gp = $('#goPage');
+    const jump = () => { const n = parseInt(gp.value, 10); if (n >= 1 && n <= pages.length) goTo(n - 1); else gp.value = curIdx + 1; };
     gp.addEventListener('focus', () => gp.select());
-    gp.addEventListener('keydown', e => { if (e.key === 'Enter') { const n = parseInt(gp.value, 10); if (n >= 1 && n <= pages.length) { goTo(n - 1); gp.blur(); } } });
+    gp.addEventListener('keydown', e => { if (e.key === 'Enter') { jump(); gp.blur(); } });
+    gp.addEventListener('change', jump);
 
-    $('#btnToc').onclick = openDrawer; $('#tocClose').onclick = closeDrawer; $('#shade').onclick = closeDrawer;
-    $('#dtoc').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { closeDrawer(); goTo(+a.dataset.go); } });
-    $('#mShade').onclick = closeModal;
-    $('#mBox').addEventListener('click', e => {
-      if (e.target.id === 'mX') return closeModal();
+    $('#btnToc').setAttribute('aria-expanded', String(tocOpen()));
+    $('#btnToc').onclick = e => { e.stopPropagation(); openResults(false); setToc(!tocOpen()); };
+    $('#tocClose').onclick = $('#shade').onclick = closeDrawer;
+    $('#dtoc').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { closeDrawer(); goTo(+a.dataset.go, { anchor: a.dataset.unit && 'u_' + a.dataset.unit }); } });
+
+    $('#modal').addEventListener('click', e => {
+      if (e.target === $('#modal') || e.target.closest('#mX')) return closeModal();
       const cp = e.target.closest('[data-copy]');
-      if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'คัดลอกแล้ว ✓'; return; }
+      if (cp) {
+        const done = ok => cp.querySelector('span').textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้';
+        if (navigator.clipboard) navigator.clipboard.writeText(cp.dataset.copy).then(() => done(true), () => done(false)); else done(false);
+        return;
+      }
       const u = e.target.closest('[data-go]');
       if (u) { closeModal(); goTo(+u.dataset.go, { cardId: u.dataset.card }); }
     });
     $('#toastX').onclick = () => $('#toast').classList.remove('on');
     $('#btnFull').onclick = () => { const d = document; if (!d.fullscreenElement) (d.documentElement.requestFullscreen || function () {}).call(d.documentElement); else d.exitFullscreen(); };
+
     document.addEventListener('keydown', e => {
-      if (e.target.tagName === 'INPUT') return;
-      if (e.key === 'ArrowRight') flip.flipNext();
-      else if (e.key === 'ArrowLeft') flip.flipPrev();
+      if (e.key === 'Escape') closeDrawer();
+      if (e.target.tagName === 'INPUT' || $('#modal').open || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
       else if (e.key === '/') { e.preventDefault(); q.focus(); }
-      else if (e.key === 'Escape') { closeDrawer(); closeModal(); }
     });
+
+    // ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า (เหมือนรุ่นเดิม)
+    let sx = 0, sy = 0;
+    $('#view').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    $('#view').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
   }
 
   window.addEventListener('hashchange', () => {

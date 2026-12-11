@@ -2,63 +2,94 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>สมุดโทรศัพท์บุคลากร วิทยาลัยเทคนิคสิงห์บุรี</title>
+<meta name="description" content="ค้นหาเบอร์โทรศัพท์บุคลากร วิทยาลัยเทคนิคสิงห์บุรี">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#7a1c2c">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=2">
 <script src="assets/config.js"></script>
 <script src="assets/api.js"></script>
 </head>
 <body>
 
-<div class="boot" id="boot"><div class="bx"><div class="bk"><i></i><i></i><i></i></div>กำลังเปิดสมุดโทรศัพท์…<div class="err" id="bootErr"></div></div></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><path d="m17 5-7 7 7 7M7 5v14"/></symbol>
+  <symbol id="i-last" viewBox="0 0 24 24"><path d="m7 5 7 7-7 7M17 5v14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="i-unit" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+</svg>
 
-<header class="bar">
-  <div class="brand">
-    <span class="lg" id="logo">☎</span>
-    <h1><span id="title">สมุดโทรศัพท์บุคลากร</span><small id="subtitle">วิทยาลัยเทคนิคสิงห์บุรี</small></h1>
-  </div>
-  <div class="search" id="searchBox">
-    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="ค้นหา ชื่อ / เบอร์โทร / งาน / แผนก">
-    <button class="clr" id="clr" aria-label="ล้าง">✕</button>
-    <div class="results" id="results"></div>
+<header class="hd">
+  <button class="brand" id="home" aria-label="กลับหน้าแรกของสมุด">
+    <img class="mark" id="logo" src="assets/logo.png" alt="ตราวิทยาลัย" width="42" height="42">
+    <span class="names"><b id="title">สมุดโทรศัพท์บุคลากร</b><small id="subtitle">วิทยาลัยเทคนิคสิงห์บุรี</small></span>
+  </button>
+  <div class="search" id="searchBox" role="search">
+    <svg class="icon"><use href="#i-search"/></svg>
+    <input id="q" type="text" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list" aria-label="ค้นหาชื่อ เบอร์โทร ตำแหน่ง งาน หรือแผนก"
+           enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="ค้นหาชื่อ เบอร์ ตำแหน่ง หรือแผนก">
+    <button class="iconbtn clr" id="clr" aria-label="ล้างคำค้นหา"><svg class="icon"><use href="#i-x"/></svg></button>
+    <kbd aria-hidden="true">/</kbd>
+    <div class="results" id="results" role="listbox" aria-label="ผลการค้นหา"></div>
   </div>
   <div class="tools">
-    <button class="tbtn" id="btnToc" title="สารบัญ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lb">สารบัญ</span></button>
-    <button class="tbtn" id="btnFull" title="เต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="iconbtn" id="btnFull" aria-label="เต็มจอ" title="เต็มจอ"><svg class="icon"><use href="#i-full"/></svg></button>
+    <button class="btn" id="btnToc" aria-controls="side" aria-expanded="false" aria-label="สารบัญ"><svg class="icon"><use href="#i-list"/></svg><span>สารบัญ</span></button>
   </div>
 </header>
 
-<main class="stage" id="stage"><div id="bookWrap"></div></main>
-<button class="nav prev" id="navPrev" aria-label="หน้าก่อน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-<button class="nav next" id="navNext" aria-label="หน้าถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+<div class="shell">
+  <aside class="side" id="side" aria-label="สารบัญ">
+    <div class="side-hd"><h2>สารบัญ</h2><button class="iconbtn" id="tocClose" aria-label="ปิดสารบัญ"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <nav class="toc" id="dtoc"></nav>
+  </aside>
 
-<footer class="foot">
-  <button class="fb" id="fFirst" title="หน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m17 5-7 7 7 7M7 5v14"/></svg></button>
-  <button class="fb" id="fPrev" title="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-  <input type="range" id="slider" min="1" max="1" value="1" aria-label="เลื่อนหน้า">
-  <button class="fb" id="fNext" title="ถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-  <button class="fb" id="fLast" title="หน้าสุดท้าย"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5 7 7-7 7M17 5v14"/></svg></button>
-  <div class="pginfo">หน้า <input id="goPage" inputmode="numeric" aria-label="ไปหน้า"> <span id="pgTotal">/ –</span></div>
-  <div class="sectlbl" id="sectLbl"></div>
-</footer>
+  <div class="main">
+    <main class="view" id="view" tabindex="-1">
+      <div aria-hidden="true">
+        <div class="sk sk-title"></div>
+        <div class="grid"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
+      </div>
+      <p class="sr-only" role="status">กำลังโหลดสมุดโทรศัพท์</p>
+    </main>
+
+    <nav class="pager" aria-label="เปลี่ยนหน้า">
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+      <div class="row">
+        <button class="iconbtn" id="fFirst" aria-label="หน้าแรก" title="หน้าแรก"><svg class="icon"><use href="#i-first"/></svg></button>
+        <button class="btn" id="fPrev" aria-label="หน้าก่อน"><svg class="icon"><use href="#i-prev"/></svg><span>ก่อนหน้า</span></button>
+        <div class="pginfo">หน้า <input id="goPage" inputmode="numeric" aria-label="ไปที่หน้า"> <span id="pgTotal">/ –</span></div>
+        <button class="btn" id="fNext" aria-label="หน้าถัดไป"><span>ถัดไป</span><svg class="icon"><use href="#i-next"/></svg></button>
+        <button class="iconbtn" id="fLast" aria-label="หน้าสุดท้าย" title="หน้าสุดท้าย"><svg class="icon"><use href="#i-last"/></svg></button>
+        <span class="sectlbl" id="sectLbl" role="status"></span>
+      </div>
+    </nav>
+  </div>
+</div>
 
 <div class="shade" id="shade"></div>
-<aside class="drawer" id="drawer">
-  <h2>สารบัญ <button id="tocClose" aria-label="ปิด">×</button></h2>
-  <nav class="dtoc" id="dtoc"></nav>
-</aside>
 
-<div class="modal" id="modal"><div class="shade on" id="mShade" style="z-index:0"></div><div class="box" id="mBox"></div></div>
+<dialog class="person" id="modal" aria-label="ข้อมูลบุคลากร"><div id="mBox"></div></dialog>
 
-<div class="toast" id="toast"><div class="tt" id="toastTxt"></div><a class="tel" id="toastTel" href="#" style="display:none"></a><button class="x" id="toastX" aria-label="ปิด">✕</button></div>
+<div class="toast" id="toast" role="status">
+  <div class="tt" id="toastTxt"></div>
+  <a class="btn pri" id="toastTel" href="#" hidden></a>
+  <button class="iconbtn" id="toastX" aria-label="ปิด"><svg class="icon"><use href="#i-x"/></svg></button>
+</div>
 
-<script src="assets/book.js"></script>
+<script src="assets/book.js?v=2"></script>
 </body>
 </html>

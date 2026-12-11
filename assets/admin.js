@@ -40,7 +40,7 @@
 
   async function startApp() {
     show('app');
-    $('#modePill').textContent = MODE === 'api' ? '● เชื่อมต่อ Google Sheets' : '● โหมดออฟไลน์ (เก็บในเครื่อง)';
+    $('#modePill').textContent = MODE === 'api' ? 'เชื่อมต่อ Google Sheets' : 'โหมดออฟไลน์ (เก็บในเครื่อง)';
     $('#btnLogout').classList.toggle('hidden', MODE !== 'api');
     $('#pwPanel').classList.toggle('hidden', MODE !== 'api');
     bindUI();
@@ -73,9 +73,9 @@
 
   function renderBanners() {
     let h = '';
-    if (MODE === 'local') h += '<div class="banner">⚠️ <span><b>ยังไม่ได้เชื่อมต่อ Google Sheets</b> — การแก้ไขจะเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น เมื่อแก้เสร็จให้ไปแท็บ “สำรอง / นำเข้า” ดาวน์โหลด seed.json แล้วอัปโหลดแทนไฟล์เดิมใน GitHub (หรือใส่ API_URL ใน assets/config.js)</span></div>';
-    if (MODE === 'api' && !S.data.people.length) h += '<div class="banner">📥 <span><b>ฐานข้อมูลยังว่าง</b> — เริ่มจากข้อมูลสมุดเล่มเดิมได้เลย</span> <button class="btn sm gold" id="bnImport">นำเข้าข้อมูลตั้งต้น</button></div>';
-    if (S.defaultPassword) h += '<div class="banner">🔑 <span><b>ยังใช้รหัสผ่านเริ่มต้นอยู่</b> — ไปแท็บ “ตั้งค่า” เพื่อเปลี่ยนรหัสผ่าน</span></div>';
+    if (MODE === 'local') h += '<div class="banner"><span><b>ยังไม่ได้เชื่อมต่อ Google Sheets</b> — การแก้ไขจะเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น เมื่อแก้เสร็จให้ไปแท็บ “สำรอง / นำเข้า” ดาวน์โหลด seed.json แล้วอัปโหลดแทนไฟล์เดิมใน GitHub (หรือใส่ API_URL ใน assets/config.js)</span></div>';
+    if (MODE === 'api' && !S.data.people.length) h += '<div class="banner"><span><b>ฐานข้อมูลยังว่าง</b> — เริ่มจากข้อมูลสมุดเล่มเดิมได้เลย</span> <button class="btn sm" id="bnImport">นำเข้าข้อมูลตั้งต้น</button></div>';
+    if (S.defaultPassword) h += '<div class="banner"><span><b>ยังใช้รหัสผ่านเริ่มต้นอยู่</b> — ไปแท็บ “ตั้งค่า” เพื่อเปลี่ยนรหัสผ่าน</span></div>';
     $('#banners').innerHTML = h;
     const b = $('#bnImport'); if (b) b.onclick = importSeed;
   }
@@ -108,7 +108,7 @@
       if (e.code === 'AUTH') { toast(e.message, true); sessionStorage.removeItem('pb_token'); show('login'); }
       else toast(e.message, true);
     }
-    btn.innerHTML = '💾 บันทึก'; dirtyCheck();
+    btn.textContent = 'บันทึก'; dirtyCheck();
   }
 
   window.addEventListener('beforeunload', e => { if (S.data && dirtyCheck()) { e.preventDefault(); e.returnValue = ''; } });
@@ -162,7 +162,7 @@
           '<div class="who" data-edit="' + e.personId + '"><b>' + esc(p.name) + '</b><small>' + esc(p.position || '') + (p.phone ? ' • ' + esc(p.phone) : '') + '</small></div>' +
           '<input class="i" data-duty="' + e.personId + '" value="' + esc(e.duty) + '" placeholder="หน้าที่ในหน่วยงานนี้ เช่น หัวหน้างาน…">' +
           '<div class="ord"><button class="ib" data-mmv="-1" ' + (i === 0 ? 'disabled' : '') + '>▲</button><button class="ib" data-mmv="1" ' + (i === ms.length - 1 ? 'disabled' : '') + '>▼</button>' +
-          '<button class="ib" data-mrm title="เอาออกจากหน่วยงาน" style="color:var(--bad)">✕</button></div></div>';
+          '<button class="ib" data-mrm title="เอาออกจากหน่วยงาน" style="color:var(--danger)">✕</button></div></div>';
       }).join('') + '</div>' +
       '<div class="addbox"><input class="i" id="addMem" placeholder="+ พิมพ์ชื่อเพื่อเพิ่มคนเข้าหน่วยงานนี้" autocomplete="off"><div class="dd hidden" id="addDD"></div></div>';
 
@@ -184,7 +184,7 @@
       const inUnit = new Set(ms.map(e => e.personId));
       const found = S.data.people.filter(p => !inUnit.has(p.id) && (norm(p.name).includes(q) || digits(p.phone).includes(digits(add.value) || '@'))).slice(0, 12);
       dd.innerHTML = found.map(p => '<div data-add="' + p.id + '"><span>' + esc(p.name) + '</span><small>' + esc(p.position || '') + '</small></div>').join('') +
-        '<div data-new="1"><span>➕ สร้างบุคลากรใหม่ “' + esc(add.value.trim()) + '”</span></div>';
+        '<div data-new="1"><span>สร้างบุคลากรใหม่ “' + esc(add.value.trim()) + '”</span></div>';
       dd.classList.remove('hidden');
     };
     add.onblur = () => setTimeout(() => dd.classList.add('hidden'), 200);
@@ -262,7 +262,7 @@
     $('#pgrid').innerHTML = list.map(p => {
       const n = unitsOfPerson(p.id).length;
       return '<div class="pc" data-p="' + p.id + '">' + thumb(p, 'th') + '<div class="bd"><b>' + esc(p.name) + '</b><small>' + esc(p.position || '—') + '</small>' +
-        '<small' + (p.phone ? '' : ' class="warn"') + '>' + (p.phone ? '☎ ' + esc(p.phone) : 'ยังไม่มีเบอร์') + '</small>' +
+        '<small' + (p.phone ? '' : ' class="warn"') + '>' + (p.phone ? esc(p.phone) : 'ยังไม่มีเบอร์') + '</small>' +
         '<small' + (n ? '' : ' class="warn"') + '>' + (n ? n + ' หน่วยงาน' : 'ไม่สังกัดหน่วยงาน (ไม่แสดงในสมุด)') + '</small></div></div>';
     }).join('') || '<div class="empty">ไม่พบ</div>';
   }
@@ -378,7 +378,7 @@
   }
   function drawLogo() {
     const u = photoUrl(S.data.settings.logo);
-    $('#logoPrev').innerHTML = u ? '<img alt="" src="' + esc(u) + '" style="object-fit:contain">' : '☎';
+    $('#logoPrev').innerHTML = u ? '<img alt="" src="' + esc(u) + '" style="object-fit:contain">' : '<img alt="" src="assets/logo.png" style="object-fit:contain">';
   }
   function bindSettings() {
     $$('[data-s]').forEach(i => i.oninput = () => { S.data.settings[i.dataset.s] = i.value; if (i.dataset.s === 'logo') drawLogo(); changed(); });
