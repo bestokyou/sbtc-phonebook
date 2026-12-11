@@ -9,9 +9,9 @@
  * POST {action:'changePassword', token, oldPassword, newPassword}
  *
  * ติดตั้ง: ดู README.md
+ * ไม่มีรหัสผ่านในโค้ด: ตั้งเองที่ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์ ชื่อ NEW_PASSWORD
  */
 
-const DEFAULT_PASSWORD = 'sbtc1234';   // รหัสเริ่มต้น — เข้าหลังบ้านครั้งแรกแล้วเปลี่ยนทันที
 const TOKEN_HOURS = 8;
 
 const T = {
@@ -78,7 +78,7 @@ function login_(password) {
   const token = Utilities.getUuid();
   CacheService.getScriptCache().put('tok_' + token, '1', TOKEN_HOURS * 3600);
   log_('เข้าสู่ระบบ', '');
-  return { ok: true, token: token, version: version_(), defaultPassword: hash_(DEFAULT_PASSWORD) === props.getProperty('PASS_HASH') };
+  return { ok: true, token: token, version: version_() };
 }
 
 function auth_(token) {
@@ -90,7 +90,16 @@ function auth_(token) {
 function ensurePassword_() {
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('SALT')) props.setProperty('SALT', Utilities.getUuid());
-  if (!props.getProperty('PASS_HASH')) props.setProperty('PASS_HASH', hash_(DEFAULT_PASSWORD));
+  if (!props.getProperty('PASS_HASH') || props.getProperty('NEW_PASSWORD')) applyNewPassword_();
+}
+
+/** ตั้งรหัสจากพร็อพเพอร์ตี้ NEW_PASSWORD แล้วลบค่านั้นทิ้ง (เก็บไว้เฉพาะค่าแฮช) */
+function applyNewPassword_() {
+  const props = PropertiesService.getScriptProperties();
+  const p = String(props.getProperty('NEW_PASSWORD') || '');
+  if (p.length < 6) throw new Error('ยังไม่ได้ตั้งรหัสผ่าน: เพิ่มพร็อพเพอร์ตี้ NEW_PASSWORD (อย่างน้อย 6 ตัวอักษร) ในการตั้งค่าโปรเจกต์ Apps Script');
+  props.setProperty('PASS_HASH', hash_(p));
+  props.deleteProperty('NEW_PASSWORD');
 }
 
 function changePassword_(oldP, newP) {
@@ -102,11 +111,12 @@ function changePassword_(oldP, newP) {
   return { ok: true };
 }
 
-/** ใช้ในกรณีลืมรหัส: แก้ค่าแล้วกด Run ในหน้า Apps Script */
+/** ใช้ในกรณีลืมรหัส: เพิ่มพร็อพเพอร์ตี้ NEW_PASSWORD แล้วกด Run ในหน้า Apps Script */
 function resetPassword() {
-  ensurePassword_();
-  PropertiesService.getScriptProperties().setProperty('PASS_HASH', hash_(DEFAULT_PASSWORD));
-  Logger.log('รีเซ็ตรหัสผ่านเป็นค่าเริ่มต้นแล้ว: ' + DEFAULT_PASSWORD);
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('SALT')) props.setProperty('SALT', Utilities.getUuid());
+  applyNewPassword_();
+  Logger.log('ตั้งรหัสผ่านใหม่แล้ว');
 }
 
 /* ============================ DATA ============================ */
