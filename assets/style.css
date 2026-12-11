@@ -5,7 +5,6 @@ html{scroll-padding-top:calc(var(--header-h) + 16px);scroll-padding-bottom:calc(
 /* ================= header ================= */
 .hd{position:sticky;top:0;z-index:30;height:var(--header-h);display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,720px) minmax(max-content,1fr);align-items:center;gap:20px;padding:0 28px;color:#fff;
   background:
-    url(art-building-light.svg) right 190px bottom -6px/auto 108% no-repeat,
     linear-gradient(115deg,transparent 0 21%,rgba(255,255,255,.07) 21% 24%,transparent 24% 25%,rgba(255,255,255,.04) 25% 33%,transparent 33%),
     linear-gradient(100deg,#6d0f26 0%,#8d1634 52%,#6d0f26 100%);
   box-shadow:0 2px 12px rgba(74,8,24,.25)}
@@ -83,7 +82,7 @@ body.side-off .side{display:none}
 .main{position:relative;isolation:isolate;min-width:0;min-height:calc(100dvh - var(--header-h));display:flex;flex-direction:column}
 /* ลวดลายอาคารกับริบบิ้นมุมขวาบน */
 .main::before{content:"";position:absolute;z-index:-1;top:0;right:0;width:min(560px,52%);height:104px;pointer-events:none;
-  background:url(art-ribbon.svg) right bottom/100% 66% no-repeat,url(art-building.svg) right 48px top 6px/auto 88px no-repeat;
+  background:url(art-ribbon.svg) right bottom/100% 66% no-repeat;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%);opacity:.75}
 .main:has(.hero)::before{display:none}
 .view{flex:1;width:100%;max-width:1480px;margin:0 auto;padding:24px 36px 40px}
@@ -140,7 +139,7 @@ body.side-off .side{display:none}
 
 /* หน้าแรก */
 .hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:28px;padding:32px 36px;border-radius:var(--r-lg);color:#fff;
-  background:url(art-building-light.svg) right 24px bottom -4px/auto 92% no-repeat,linear-gradient(115deg,#6d0f26,#93193a 60%,#7a1230);box-shadow:var(--shadow-md)}
+  background:linear-gradient(115deg,#6d0f26,#93193a 60%,#7a1230);box-shadow:var(--shadow-md)}
 .hero img{width:112px;height:112px;object-fit:contain;flex:0 0 auto;padding:3px;border-radius:50%;background:#fff}
 .hero h1{font-size:var(--fs-3xl);font-weight:600;line-height:1.3}
 .hero p{color:rgba(255,255,255,.9);font-size:var(--fs-lg)}
@@ -179,7 +178,7 @@ body.side-off .side{display:none}
 
 /* หน้าผู้บริหาร: แถบเลือดหมูด้านซ้าย เส้นทองด้านขวา และลายอาคารจาง ๆ */
 .profile{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:56px;align-items:center;margin-top:20px;padding:24px 32px 24px 56px;border-radius:var(--r-lg);
-  background:url(art-building-faint.svg) right 130px bottom -4px/auto 88% no-repeat,linear-gradient(100deg,#fff 55%,#faf3f4);box-shadow:var(--shadow-md)}
+  background:linear-gradient(100deg,#fff 55%,#faf3f4);box-shadow:var(--shadow-md)}
 .profile::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:300px;clip-path:polygon(0 0,62% 0,34% 100%,0 100%);background:linear-gradient(160deg,#93193a,#5d0b1f)}
 .profile::after{content:"";position:absolute;z-index:-1;right:0;bottom:0;width:190px;height:100%;clip-path:polygon(100% 20%,100% 100%,30% 100%);
   background:linear-gradient(135deg,transparent 54%,#c9a24b 54% 57%,#fff 57% 60%,#85152f 60%)}
@@ -291,7 +290,7 @@ dialog.person .x{position:absolute;right:8px;top:8px}
   .hero p{font-size:var(--fs-md)}
   .hero .meta{justify-content:center}
   .execs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .profile{flex-direction:column;text-align:center;gap:16px;padding:24px 16px;background:url(art-building-faint.svg) center bottom/100% auto no-repeat,#fff}
+  .profile{flex-direction:column;text-align:center;gap:16px;padding:24px 16px;background:#fff}
   .profile::before{inset:0 0 auto 0;width:auto;height:140px;clip-path:polygon(0 0,100% 0,100% 55%,0 100%)}
   .profile::after{display:none}
   .profile .photo.lg{width:176px}
