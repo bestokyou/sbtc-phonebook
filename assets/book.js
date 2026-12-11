@@ -5,8 +5,8 @@
 
   // จำนวนต่อหน้า: เลขหน้าใน #p= ขึ้นกับค่าเหล่านี้ อย่าเปลี่ยนโดยไม่ตั้งใจ
   const BASE = {
-    land: { cols: 2, rows: 4, tocRows: 17 },   // จอกว้าง
-    port: { cols: 1, rows: 5, tocRows: 24 },   // มือถือ / จอแนวตั้ง
+    land: { cols: 2, tocRows: 17 },   // จอกว้าง
+    port: { cols: 1, tocRows: 24 },   // มือถือ / จอแนวตั้ง
   };
 
   let D = null;                 // ข้อมูลดิบ
@@ -82,13 +82,8 @@
       const lists = G.units.filter(u => u.type !== 'cover');
       if (covers.length) covers.forEach(u => content.push({ kind: 'cover', group: G.name, unit: u }));
       else if (lists.length > 1) content.push({ kind: 'divider', group: G.name, units: lists });
-      const cols = [];
-      lists.forEach(u => {
-        const m = u.members;
-        if (!m.length) { cols.push({ unit: u, items: [], cont: false }); return; }
-        for (let i = 0; i < m.length; i += B.rows) cols.push({ unit: u, items: m.slice(i, i + B.rows), cont: i > 0 });
-      });
-      for (let i = 0; i < cols.length; i += B.cols) content.push({ kind: 'list', group: G.name, cols: cols.slice(i, i + B.cols) });
+      // หนึ่งหน่วยงาน = หนึ่งหน้า แสดงสมาชิกครบทุกคน
+      lists.forEach(u => content.push({ kind: 'list', group: G.name, cols: [{ unit: u, items: u.members }] }));
     });
 
     // สารบัญ
@@ -216,19 +211,13 @@
   }
 
   function renderList(pg) {
-    // สองคอลัมน์ของหน่วยงานเดียวกัน = หัวข้อเดียว
-    const secs = [];
-    pg.cols.forEach(c => {
-      const last = secs[secs.length - 1];
-      if (last && last.unit.id === c.unit.id) last.items = last.items.concat(c.items);
-      else secs.push({ unit: c.unit, items: c.items.slice(), cont: c.cont });
-    });
+    const secs = pg.cols;
     const names = secs.map(s => s.unit.name);
     return '<nav class="crumbs" aria-label="ตำแหน่งปัจจุบัน"><button data-go="0">' + icon('home') + 'หน้าหลัก</button>' +
       icon('next') + '<button data-go="' + M.firstOfGroup[pg.group] + '">' + esc(pg.group) + '</button>' +
       (names.length === 1 && names[0] !== pg.group ? icon('next') + '<span>' + esc(names[0]) + '</span>' : '') + '</nav>' +
       secs.map(s =>
-      '<section class="sec" id="u_' + s.unit.id + '"><div class="sec-hd"><h2>' + esc(s.unit.name) + (s.cont ? ' (ต่อ)' : '') + '</h2>' +
+      '<section class="sec" id="u_' + s.unit.id + '"><div class="sec-hd"><h2>' + esc(s.unit.name) + '</h2>' +
       '<span class="count">' + s.unit.members.length + ' คน</span></div>' +
       (s.items.length ? '<div class="grid">' + s.items.map(m => card(s.unit, m)).join('') + '</div>' : '<div class="none">ยังไม่มีรายชื่อ</div>') +
       '</section>').join('');
