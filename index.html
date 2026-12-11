@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>สมุดโทรศัพท์บุคลากร วิทยาลัยเทคนิคสิงห์บุรี</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7a1c2c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/api.js"></script>
+</head>
+<body>
+
+<div class="boot" id="boot"><div class="bx"><div class="bk"><i></i><i></i><i></i></div>กำลังเปิดสมุดโทรศัพท์…<div class="err" id="bootErr"></div></div></div>
+
+<header class="bar">
+  <div class="brand">
+    <span class="lg" id="logo">☎</span>
+    <h1><span id="title">สมุดโทรศัพท์บุคลากร</span><small id="subtitle">วิทยาลัยเทคนิคสิงห์บุรี</small></h1>
+  </div>
+  <div class="search" id="searchBox">
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="ค้นหา ชื่อ / เบอร์โทร / งาน / แผนก">
+    <button class="clr" id="clr" aria-label="ล้าง">✕</button>
+    <div class="results" id="results"></div>
+  </div>
+  <div class="tools">
+    <button class="tbtn" id="btnToc" title="สารบัญ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lb">สารบัญ</span></button>
+    <button class="tbtn" id="btnFull" title="เต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<main class="stage" id="stage"><div id="bookWrap"></div></main>
+<button class="nav prev" id="navPrev" aria-label="หน้าก่อน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+<button class="nav next" id="navNext" aria-label="หน้าถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+
+<footer class="foot">
+  <button class="fb" id="fFirst" title="หน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m17 5-7 7 7 7M7 5v14"/></svg></button>
+  <button class="fb" id="fPrev" title="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+  <input type="range" id="slider" min="1" max="1" value="1" aria-label="เลื่อนหน้า">
+  <button class="fb" id="fNext" title="ถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button class="fb" id="fLast" title="หน้าสุดท้าย"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 5 7 7-7 7M17 5v14"/></svg></button>
+  <div class="pginfo">หน้า <input id="goPage" inputmode="numeric" aria-label="ไปหน้า"> <span id="pgTotal">/ –</span></div>
+  <div class="sectlbl" id="sectLbl"></div>
+</footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer">
+  <h2>สารบัญ <button id="tocClose" aria-label="ปิด">×</button></h2>
+  <nav class="dtoc" id="dtoc"></nav>
+</aside>
+
+<div class="modal" id="modal"><div class="shade on" id="mShade" style="z-index:0"></div><div class="box" id="mBox"></div></div>
+
+<div class="toast" id="toast"><div class="tt" id="toastTxt"></div><a class="tel" id="toastTel" href="#" style="display:none"></a><button class="x" id="toastX" aria-label="ปิด">✕</button></div>
+
+<script src="assets/book.js"></script>
+</body>
+</html>
