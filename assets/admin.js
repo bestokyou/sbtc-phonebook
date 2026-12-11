@@ -10,7 +10,6 @@
   const S = { data: null, base: '', version: 0, unitSel: null, filter: '', pfilter: {}, editing: null };
 
   /* ============================ start ============================ */
-  init();
   async function init() {
     if (MODE === 'api') {
       if (sessionStorage.getItem('pb_token')) {
@@ -443,4 +442,7 @@
     const t = $('#toastx'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('on');
     clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), bad ? 6000 : 3500);
   }
+
+  // เรียกท้ายไฟล์: ถ้ามีข้อมูลในเครื่อง การแสดงผลจะทำงานทันที จึงต้องให้ประกาศฟังก์ชันครบก่อน
+  init();
 })();
