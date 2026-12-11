@@ -228,7 +228,7 @@
     return '<div class="closing"><img src="' + esc(logoSrc()) + '" alt="" width="128" height="128">' +
       '<h1 class="title">' + esc(s.subtitle || '') + '</h1>' +
       (s.footer ? '<p class="eyebrow">' + esc(s.footer) + '</p>' : '') +
-      '<div class="acts" style="justify-content:center">' + (s.phone ? '<a class="btn pri" href="tel:' + digits(s.phone) + '">' + icon('phone') + 'โทร ' + esc(s.phone) + '</a>' : '') +
+      '<div class="acts" style="justify-content:center">' + [s.phone, s.phone2].filter(Boolean).map(n => '<a class="btn pri" href="tel:' + digits(n) + '">' + icon('phone') + 'โทร ' + esc(n) + '</a>').join('') +
       '<button class="btn" data-go="0">กลับหน้าแรก</button></div>' +
       (D.updated ? '<p class="updated">ปรับปรุงข้อมูล ' + esc(D.updated) + '</p>' : '') + '</div>';
   }
