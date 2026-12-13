@@ -173,7 +173,7 @@
       '<h1>' + esc(s.title || 'สมุดโทรศัพท์บุคลากร') + '</h1><p>' + esc(s.subtitle || '') + '</p>' +
       '<div class="meta">' + (s.year ? '<span>' + esc(s.year) + '</span>' : '') +
       '<span>บุคลากร ' + total + ' คน • ' + M.units.length + ' หน่วยงาน</span>' +
-      (s.phone ? '<a href="tel:' + digits(s.phone) + '">' + icon('phone') + 'วิทยาลัย ' + esc(s.phone) + '</a>' : '') + '</div></div></div>' +
+      [s.phone, s.phone2].filter(Boolean).map((n, i) => '<a href="tel:' + digits(n) + '">' + icon('phone') + (i ? '' : 'วิทยาลัย ') + esc(n) + '</a>').join('') + '</div></div></div>' +
       (execs.length ? '<section class="block"><h2>ผู้บริหารสถานศึกษา</h2><div class="execs">' + execs.map(u => {
         const p = u.members[0].person;
         return '<button class="exec" data-pid="' + p.id + '">' + photo(p, '') + '<b>' + nameHtml(p.name) + '</b><small>' + esc(p.position || u.name) + '</small></button>';
